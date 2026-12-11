@@ -1,0 +1,122 @@
+/* Voice receptionist: an iridescent orb (green, gold, coral, violet, cyan) on black. JS turns it via --a1/--a2
+   and swells it with the voice via --lvl (0–1). */
+.vr-orb {
+  --a1: 0deg; --a2: 0deg; --lvl: 0;
+  position: relative; border-radius: 50%; overflow: hidden; isolation: isolate; flex: none;
+  background: #2a1d4a;
+  transform: scale(calc(1 + var(--lvl) * 0.09));
+  box-shadow:
+    0 0 calc(30px + var(--lvl) * 60px) rgba(170, 140, 255, calc(0.25 + var(--lvl) * 0.35)),
+    inset 0 0 0 1.5px rgba(190, 255, 220, 0.55),
+    inset 0 0 40px rgba(0, 0, 0, 0.35);
+}
+.vr-orb--lg { width: min(58vmin, 460px); aspect-ratio: 1; }
+.vr-orb--sm { width: 30px; height: 30px; }
+.vr-l { position: absolute; inset: -25%; border-radius: 50%; pointer-events: none; }
+/* Outer rainbow rim, turning */
+.vr-l1 {
+  background: conic-gradient(from var(--a1), #7ef5c6, #e9f27a, #f6b25e, #e9849e, #9a78f0, #79e3f2, #7ef5c6);
+  filter: blur(18px) saturate(1.25);
+}
+/* Deep violet core that drifts the other way */
+.vr-l2 {
+  inset: 2%;
+  background:
+    radial-gradient(42% 34% at 36% 42%, rgba(44, 30, 84, 0.95), transparent 70%),
+    radial-gradient(38% 30% at 62% 60%, rgba(80, 60, 160, 0.85), transparent 72%);
+  transform: rotate(var(--a2));
+  filter: blur(14px);
+  mix-blend-mode: multiply;
+}
+/* Warm and pink bands sweeping around */
+.vr-l3 {
+  background:
+    radial-gradient(60% 18% at 50% 22%, rgba(240, 150, 170, 0.75), transparent 70%),
+    radial-gradient(55% 20% at 52% 80%, rgba(250, 175, 90, 0.8), transparent 70%);
+  transform: rotate(calc(var(--a1) * -1.3));
+  filter: blur(16px);
+  mix-blend-mode: screen;
+}
+/* The bright arc of light */
+.vr-l4 {
+  inset: 10%;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  border-top-color: rgba(255, 255, 255, 0.95);
+  border-right-color: rgba(200, 170, 255, 0.7);
+  transform: rotate(calc(var(--a2) * 1.6 + 40deg)) scaleX(0.55);
+  filter: blur(2.2px) drop-shadow(0 0 8px rgba(200, 160, 255, 0.9));
+  mix-blend-mode: screen;
+  opacity: calc(0.55 + var(--lvl) * 0.45);
+}
+/* Glassy edge and highlight */
+.vr-shine {
+  inset: 0;
+  background:
+    radial-gradient(70% 70% at 50% 50%, transparent 62%, rgba(255, 255, 255, 0.35) 72%, rgba(170, 255, 220, 0.5) 74%, transparent 76%),
+    radial-gradient(28% 18% at 30% 22%, rgba(255, 255, 255, 0.35), transparent 70%);
+  mix-blend-mode: screen;
+}
+.vr-orb--sm .vr-l1 { filter: blur(3px) saturate(1.3); }
+.vr-orb--sm .vr-l2, .vr-orb--sm .vr-l3 { filter: blur(3px); }
+.vr-orb--sm .vr-l4 { border-width: 1px; filter: blur(0.5px); }
+.vr-orb--sm { animation: vr-spin 9s linear infinite; }
+@keyframes vr-spin { to { --a1: 360deg; } }
+@property --a1 { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+@property --a2 { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+
+/* Floating "Talk to us" button */
+.vr-fab {
+  position: fixed; right: 22px; bottom: 22px; z-index: 60; display: inline-flex; align-items: center; gap: 10px;
+  height: 52px; padding: 0 20px 0 11px; border: 0; border-radius: 999px; cursor: pointer;
+  background: #141210; color: #fff; font: 500 14px/1 'Poppins', -apple-system, sans-serif;
+  box-shadow: 0 12px 30px rgba(20, 16, 12, 0.28); transition: transform 0.2s, box-shadow 0.2s;
+}
+.vr-fab:hover { transform: translateY(-2px); box-shadow: 0 16px 36px rgba(20, 16, 12, 0.34); }
+
+/* Full-screen call */
+.vr-stage {
+  position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
+  background: radial-gradient(60% 50% at 50% 45%, #141022 0%, #000 70%); color: #fff;
+  font-family: 'Poppins', -apple-system, sans-serif; animation: vr-in 0.35s ease;
+}
+@keyframes vr-in { from { opacity: 0; } }
+.vr-center { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.vr-name { margin: 26px 0 0; font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 500; letter-spacing: 0.01em; }
+.vr-status { margin: 0; min-height: 22px; font-size: 14px; color: rgba(255, 255, 255, 0.62); letter-spacing: 0.04em; }
+.vr-connecting .vr-orb { animation: vr-breathe 1.6s ease-in-out infinite; }
+@keyframes vr-breathe { 50% { opacity: 0.6; transform: scale(0.96); } }
+.vr-ended .vr-orb, .vr-error .vr-orb { filter: grayscale(0.6) brightness(0.7); transition: filter 0.6s; }
+.vr-controls { display: flex; gap: 12px; }
+.vr-btn {
+  height: 48px; padding: 0 24px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.18); cursor: pointer;
+  background: rgba(255, 255, 255, 0.08); color: #fff; font: 500 14px/1 'Poppins', sans-serif; transition: background 0.15s;
+}
+.vr-btn:hover { background: rgba(255, 255, 255, 0.16); }
+.vr-btn.is-on { background: #fff; color: #111; }
+.vr-btn--end { background: #e5484d; border-color: #e5484d; }
+.vr-btn--end:hover { background: #cf3d42; }
+.vr-btn--go { background: #fff; color: #111; border-color: #fff; }
+.vr-btn--go:hover { background: #eee; }
+.vr-close {
+  position: absolute; top: 20px; right: 20px; display: grid; place-items: center; width: 42px; height: 42px; border: 0; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1); color: #fff; cursor: pointer;
+}
+.vr-close:hover { background: rgba(255, 255, 255, 0.2); }
+.vr-note { position: absolute; bottom: 22px; left: 24px; right: 24px; margin: 0; text-align: center; font-size: 12px; color: rgba(255, 255, 255, 0.4); }
+@media (prefers-reduced-motion: reduce) {
+  .vr-orb--sm, .vr-connecting .vr-orb { animation: none; }
+}
+/* Closer to the reference: a deep violet core, colour living around the rim */
+.vr-orb { background: radial-gradient(circle at 46% 46%, #3a2a6e 0%, #2a1d52 45%, #4b3a86 70%, #6a55b0 100%); }
+.vr-l1 { -webkit-mask-image: radial-gradient(circle, transparent 30%, rgba(0, 0, 0, 0.55) 48%, #000 66%); mask-image: radial-gradient(circle, transparent 30%, rgba(0, 0, 0, 0.55) 48%, #000 66%); }
+.vr-orb--sm .vr-l1 { -webkit-mask-image: none; mask-image: none; }
+.vr-l2 { mix-blend-mode: normal; opacity: 0.85; }
+/* Brighter rim and warm bands, like the reference */
+.vr-l1 { -webkit-mask-image: radial-gradient(circle, transparent 22%, rgba(0, 0, 0, 0.7) 40%, #000 56%); mask-image: radial-gradient(circle, transparent 22%, rgba(0, 0, 0, 0.7) 40%, #000 56%); filter: blur(14px) saturate(1.5); }
+.vr-l3 {
+  background:
+    radial-gradient(62% 16% at 50% 24%, rgba(250, 150, 160, 0.9), transparent 72%),
+    radial-gradient(58% 18% at 54% 82%, rgba(255, 180, 80, 0.95), transparent 72%),
+    radial-gradient(18% 40% at 86% 50%, rgba(240, 235, 110, 0.8), transparent 72%);
+}

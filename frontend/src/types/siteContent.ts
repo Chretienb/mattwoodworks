@@ -65,6 +65,17 @@ export type SiteContent = {
     serviceArea: string
     mailtoSubject: string
   }
+  /** Trade partners: firms Matthew works alongside (names are added in the admin; none until then) */
+  partners: {
+    eyebrow: string
+    title: string
+    body: string
+    /** Who the trade program is for, shown as cards */
+    kinds: { title: string; desc: string }[]
+    /** Real partner firms, one per line in the admin */
+    names: string[]
+    ctaLabel: string
+  }
   footer: {
     name: string
     tag: string

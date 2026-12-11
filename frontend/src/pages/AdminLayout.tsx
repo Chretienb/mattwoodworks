@@ -1,117 +1,122 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useEffect, useState, type FormEvent } from 'react'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { fetchEstimates } from '../api/estimates'
 import { useAuth } from '../context/AuthContext'
+import { I } from '../admin/icons'
+import '../admin/dz-admin.css'
 
-const navItems = [
+const groups = [
   {
-    to: '/admin', label: 'Dashboard', end: true,
-    icon: (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" />
-        <rect x="3" y="14" width="7" height="7" /><rect x="14" y="14" width="7" height="7" />
-      </svg>
-    ),
+    label: 'Workspace',
+    items: [
+      { to: '/admin', label: 'Dashboard', end: true, icon: I.grid },
+      { to: '/admin/leads', label: 'Estimates', end: false, icon: I.people },
+    ],
   },
   {
-    to: '/admin/leads', label: 'Estimates', end: false,
-    icon: (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" />
-        <path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" />
-      </svg>
-    ),
-  },
-  {
-    to: '/admin/site', label: 'Site & copy', end: false,
-    icon: (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-      </svg>
-    ),
-  },
-  {
-    to: '/admin/portfolio', label: 'Portfolio', end: false,
-    icon: (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" />
-        <polyline points="21 15 16 10 5 21" />
-      </svg>
-    ),
+    label: 'Website',
+    items: [
+      { to: '/admin/site', label: 'Site & copy', end: false, icon: I.pencil },
+      { to: '/admin/portfolio', label: 'Portfolio', end: false, icon: I.photo },
+    ],
   },
 ] as const
 
-function initials(email: string) {
-  return email.slice(0, 2).toUpperCase()
+const TITLES: Record<string, string> = {
+  '/admin': 'Dashboard', '/admin/leads': 'Estimates', '/admin/site': 'Site & copy', '/admin/portfolio': 'Portfolio',
 }
 
 export function AdminLayout() {
-  const { signOut, user } = useAuth()
+  const { signOut, user, token } = useAuth()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const [newCount, setNewCount] = useState(0)
+  const [q, setQ] = useState('')
+
+  // The number on Estimates: new requests nobody has answered yet
+  useEffect(() => {
+    if (!token) return
+    fetchEstimates(token)
+      .then((rows) => setNewCount(rows.filter((r) => (r.status ?? 'new') === 'new').length))
+      .catch(() => null)
+  }, [token, pathname])
 
   function handleSignOut() {
     signOut()
     navigate('/login')
   }
 
+  // Search from anywhere: opens Estimates filtered by it
+  function onSearch(e: FormEvent) {
+    e.preventDefault()
+    navigate(`/admin/leads${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ''}`)
+  }
+
+  const today = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+  const title = TITLES[pathname.replace(/\/$/, '')] ?? 'Admin'
+
   return (
-    <div className="crm-shell">
-      {/* Sidebar */}
-      <aside className="crm-sidebar" aria-label="Admin navigation">
-        {/* Brand */}
-        <div className="crm-brand">
-          <span className="crm-brand-mark">MHW</span>
-          <span className="crm-brand-sub">Admin</span>
+    <div className="dz">
+      <aside className="dz-side" aria-label="Admin navigation">
+        <div className="dz-brand">
+          <span className="dz-brand-mark">MHW</span>
+          <div>
+            <div className="dz-brand-name">Harder</div>
+            <div className="dz-brand-sub">Custom Woodworks</div>
+          </div>
         </div>
 
-        {/* Nav */}
-        <nav className="crm-nav">
-          <p className="crm-nav-label">Workspace</p>
-          {navItems.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              className={({ isActive }) => `crm-nav-link${isActive ? ' is-active' : ''}`}
-            >
-              <span className="crm-nav-icon">{item.icon}</span>
-              {item.label}
-            </NavLink>
+        <nav className="dz-nav">
+          {groups.map((g) => (
+            <div key={g.label} style={{ display: 'contents' }}>
+              <p className="dz-nav-group">{g.label}</p>
+              {g.items.map((item) => (
+                <NavLink key={item.to} to={item.to} end={item.end}
+                  className={({ isActive }) => `dz-nav-link${isActive ? ' is-active' : ''}`}>
+                  {item.icon}
+                  {item.label}
+                  {item.to === '/admin/leads' && newCount > 0 ? <span className="dz-nav-count">{newCount}</span> : null}
+                </NavLink>
+              ))}
+            </div>
           ))}
         </nav>
 
-        <div className="crm-nav-spacer" />
+        <div className="dz-spacer" />
 
-        {/* External link */}
-        <a href="/" target="_blank" rel="noreferrer" className="crm-nav-link crm-nav-external">
-          <span className="crm-nav-icon">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-              <polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" />
-            </svg>
+        <div className="dz-user">
+          <span className="dz-av" style={{ width: 32, height: 32, fontSize: 13, background: '#3b1d16', color: '#fff' }}>
+            {user?.email ? user.email.slice(0, 1).toUpperCase() : '?'}
           </span>
-          View site
-        </a>
-
-        {/* User / sign out */}
-        <div className="crm-user">
-          <div className="crm-avatar">{user?.email ? initials(user.email) : '?'}</div>
-          <div className="crm-user-info">
-            <p className="crm-user-email">{user?.email ?? '—'}</p>
-            <p className="crm-user-role">{user?.role ?? ''}</p>
+          <div className="dz-user-info">
+            <p className="dz-user-email">{user?.email ?? '—'}</p>
+            <p className="dz-user-role">{user?.role ?? ''}</p>
           </div>
-          <button type="button" className="crm-signout" onClick={handleSignOut} title="Sign out">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-              <polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" />
-            </svg>
+          <button type="button" className="dz-iconbtn" onClick={handleSignOut} title="Sign out" aria-label="Sign out">
+            {I.signout}
           </button>
         </div>
       </aside>
 
-      {/* Main content */}
-      <main className="crm-main">
-        <Outlet />
-      </main>
+      <div className="dz-body">
+        <header className="dz-top">
+          <div>
+            <h1 className="dz-top-title">{title}</h1>
+            <p className="dz-top-date">{I.calendar}{today}</p>
+          </div>
+          <form className="dz-top-search" onSubmit={onSearch} role="search">
+            {I.search}
+            <input className="dz-input" placeholder="Search estimates, clients, projects" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search estimates" />
+          </form>
+          <a href="/" target="_blank" rel="noreferrer" className="dz-btn dz-btn--grey">{I.external} View site</a>
+        </header>
+
+        <main className="dz-main">
+          <div className="dz-page">
+            <Outlet />
+          </div>
+        </main>
+      </div>
     </div>
   )
 }
