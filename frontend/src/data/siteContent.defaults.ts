@@ -186,6 +186,19 @@ export const defaultSiteContent: SiteContent = {
     serviceArea: 'Utah & continental U.S.',
     mailtoSubject: 'Commission enquiry — MHW',
   },
+  partners: {
+    eyebrow: 'Partnerships',
+    title: 'Built alongside the trade',
+    body: 'We partner with architects, interior designers, builders, and developers on residential and hospitality projects — shop drawings, samples, and install coordinated with your team.',
+    kinds: [
+      { title: 'Architects', desc: 'Millwork and furniture detailed to your drawings, with shop drawings for review.' },
+      { title: 'Interior designers', desc: 'Custom pieces, finish samples, and trade pricing for your clients.' },
+      { title: 'Builders & contractors', desc: 'Built-ins scheduled around your build and installed on site.' },
+      { title: 'Developers & hospitality', desc: 'Repeatable pieces for model homes, short-term rentals, and lobbies.' },
+    ],
+    names: [],
+    ctaLabel: 'Become a partner',
+  },
   footer: {
     name: 'Matthew Harder',
     tag: 'Custom Woodworks',

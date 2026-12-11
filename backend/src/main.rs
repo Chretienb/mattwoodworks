@@ -41,6 +41,7 @@ use tower_http::{
 };
 
 mod mailer;
+mod voice;
 mod supabase;
 
 #[derive(Clone)]
@@ -154,6 +155,8 @@ struct UploadResponse {
 struct EstimateBody {
     first_name: Option<String>,
     last_name: Option<String>,
+    /// Website enquiries always have one; the voice receptionist may only get a phone number
+    #[serde(default)]
     email: String,
     phone: Option<String>,
     project_type: Option<String>,
@@ -546,8 +549,9 @@ async fn post_estimate(
     Json(body): Json<EstimateBody>,
 ) -> Result<StatusCode, (StatusCode, String)> {
     let email = body.email.trim();
-    if email.len() < 3 {
-        return Err((StatusCode::BAD_REQUEST, "Email required.".into()));
+    let phone = body.phone.as_deref().map(str::trim).unwrap_or("");
+    if email.len() < 3 && phone.len() < 7 {
+        return Err((StatusCode::BAD_REQUEST, "Email or phone required.".into()));
     }
     if body.message.as_ref().map(|m| m.len()).unwrap_or(0) > 20_000 {
         return Err((StatusCode::BAD_REQUEST, "Message too long.".into()));
@@ -665,6 +669,7 @@ async fn main() {
         .route("/api/admin/estimates", get(admin_estimates))
         .route("/api/admin/estimates/:id", patch(patch_estimate))
         .route("/api/estimate-requests", post(post_estimate))
+        .route("/api/voice/web-call", post(voice::create_web_call))
         // CORS outermost so failed upstream responses still get Access-Control-* headers.
         .layer(NormalizePathLayer::trim_trailing_slash())
         .layer(CorsLayer::permissive())
