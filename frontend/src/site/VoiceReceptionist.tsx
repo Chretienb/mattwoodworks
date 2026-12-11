@@ -71,7 +71,9 @@ export function VoiceReceptionist() {
     try {
       const res = await fetch(`${apiBase()}/api/voice/web-call`, { method: 'POST' })
       if (!res.ok) throw new Error((await res.text().catch(() => '')) || 'The receptionist is unavailable right now.')
-      const { access_token, call_id } = (await res.json()) as { access_token: string; call_id: string }
+      const { access_token, call_id, transport, ice_servers } = (await res.json()) as {
+        access_token: string; call_id: string; transport?: 'gateway' | null; ice_servers?: RTCIceServer[] | null
+      }
       const c = new RetellWebClient()
       client.current = c
       c.on('call_started', () => setPhase('listening'))
@@ -79,7 +81,7 @@ export function VoiceReceptionist() {
       c.on('agent_stop_talking', () => { talking.current = false; setPhase('listening') })
       c.on('call_ended', () => { talking.current = false; setPhase('ended') })
       c.on('error', () => { talking.current = false; setPhase('error'); setError('The call dropped. Please try again.'); try { c.stopCall() } catch { /* gone */ } })
-      await c.startCall({ accessToken: access_token, callId: call_id })
+      await c.startCall({ accessToken: access_token, callId: call_id, transport: transport ?? 'gateway', ...(ice_servers ? { iceServers: ice_servers } : {}) })
     } catch (e) {
       setPhase('error')
       const msg = e instanceof Error ? e.message : ''

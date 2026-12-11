@@ -29,7 +29,7 @@ fn client_ip(headers: &HeaderMap) -> String {
         .unwrap_or_else(|| "local".into())
 }
 
-/// POST /api/voice/web-call → { access_token, call_id }
+/// POST /api/voice/web-call → { access_token, call_id, transport, ice_servers } (Retell v3 create-web-call)
 pub async fn create_web_call(headers: HeaderMap) -> Result<Json<Value>, (StatusCode, String)> {
     let key = std::env::var("RETELL_API_KEY").map_err(|_| {
         (StatusCode::SERVICE_UNAVAILABLE, "The voice receptionist isn't set up yet.".to_string())
@@ -48,7 +48,7 @@ pub async fn create_web_call(headers: HeaderMap) -> Result<Json<Value>, (StatusC
     }
 
     let res = reqwest::Client::new()
-        .post("https://api.retellai.com/v2/create-web-call")
+        .post("https://api.retellai.com/v3/create-web-call")
         .bearer_auth(key)
         .json(&json!({ "agent_id": agent }))
         .timeout(Duration::from_secs(15))
@@ -61,8 +61,11 @@ pub async fn create_web_call(headers: HeaderMap) -> Result<Json<Value>, (StatusC
         eprintln!("retell create-web-call failed: {status} {body}");
         return Err((StatusCode::BAD_GATEWAY, "The receptionist is unavailable right now.".into()));
     }
+    // v3: the browser also needs how to connect (transport) and, when given, the relay servers
     Ok(Json(json!({
         "access_token": body.get("access_token").cloned().unwrap_or(Value::Null),
         "call_id": body.get("call_id").cloned().unwrap_or(Value::Null),
+        "transport": body.get("transport").cloned().unwrap_or(Value::Null),
+        "ice_servers": body.get("ice_servers").cloned().unwrap_or(Value::Null),
     })))
 }
