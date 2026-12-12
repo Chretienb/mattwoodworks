@@ -1,3 +1,7 @@
+<div align="center">
+<img src="https://raw.githubusercontent.com/Chretienb/mattwoodworks/main/frontend/public/images/mhw-logo-mark.png" alt="Matthew Harder Custom Woodworks" width="110">
+</div>
+
 # Matthew Harder Custom Woodworks
 
 A website and business dashboard I built for a custom woodworking shop. The public site brings in commission requests, and the admin side turns those requests into quotes, tracks them through to won or lost, and reminds the owner to follow up. There is also an AI phone receptionist that answers calls and books work when no one is at the bench.
