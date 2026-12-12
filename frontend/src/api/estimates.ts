@@ -24,10 +24,12 @@ export type EstimateRow = {
   quote_items?: unknown
   /** booked consultation, ISO date-time */
   consult_at?: string | null
+  /** video meeting link for the consultation */
+  consult_link?: string | null
 }
 
 export type EstimatePatch = Partial<Pick<EstimateRow,
-  'status' | 'notes' | 'quote_amount' | 'quote_sent_at' | 'quote_accepted' | 'follow_up_at' | 'responded_at' | 'quote_items' | 'consult_at'
+  'status' | 'notes' | 'quote_amount' | 'quote_sent_at' | 'quote_accepted' | 'follow_up_at' | 'responded_at' | 'quote_items' | 'consult_at' | 'consult_link'
 >>
 
 export async function fetchEstimates(token: string): Promise<EstimateRow[]> {

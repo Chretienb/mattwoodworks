@@ -74,6 +74,7 @@ export function AdminLeadsPage() {
       follow_up_at: selected.follow_up_at ?? undefined,
       quote_items: selected.quote_items ?? undefined,
       consult_at: selected.consult_at ?? undefined,
+      consult_link: selected.consult_link ?? undefined,
     })
     setSaveMsg(null)
     setConfirmDelete(false)
@@ -335,11 +336,39 @@ export function AdminLeadsPage() {
                 </section>
 
                 <section className="rq-card">
-                  <h3 className="rq-label">Consultation</h3>
-                  <input className="dz-input" type="datetime-local" aria-label="Consultation date and time"
-                    value={draft.consult_at ? toLocalInput(draft.consult_at) : ''}
-                    onChange={(e) => pd({ consult_at: e.target.value ? new Date(e.target.value).toISOString() : null })} />
-                  <p className="rq-hint">{draft.consult_at ? 'Shows on your Calendar.' : 'Set when a call or video meeting is booked. The receptionist fills this in when it books.'}</p>
+                  <h3 className="rq-label">Meeting</h3>
+                  {draft.consult_at && (() => {
+                    const d = new Date(draft.consult_at)
+                    const past = d.getTime() < Date.now() - 45 * 60_000
+                    return (
+                      <div className={`rq-meet${past ? ' is-past' : ''}`}>
+                        <div className="rq-meet-when">
+                          <span className="rq-meet-ic" aria-hidden="true">{I.calendar}</span>
+                          <span>
+                            <strong>{d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}</strong>
+                            <small>{d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })} · 30 min video call{past ? ' · done' : ''}</small>
+                          </span>
+                        </div>
+                        <div className="rq-meet-actions">
+                          {draft.consult_link
+                            ? <a className="rq-meet-join" href={draft.consult_link} target="_blank" rel="noreferrer">{I.external} Join video call</a>
+                            : <span className="rq-meet-nolink">Video link is in the booking email</span>}
+                          {selected.phone && <a className="rq-meet-call" href={`tel:${selected.phone}`}>{I.phone} {prettyPhone(selected.phone)}</a>}
+                        </div>
+                        {selected.phone && <p className="rq-meet-tip">If the video doesn&rsquo;t connect, call them at {prettyPhone(selected.phone)}.</p>}
+                      </div>
+                    )
+                  })()}
+                  <label className="dz-field"><span className="dz-label">Date &amp; time</span>
+                    <input className="dz-input" type="datetime-local" aria-label="Meeting date and time"
+                      value={draft.consult_at ? toLocalInput(draft.consult_at) : ''}
+                      onChange={(e) => pd({ consult_at: e.target.value ? new Date(e.target.value).toISOString() : null })} />
+                  </label>
+                  <label className="dz-field"><span className="dz-label">Video link</span>
+                    <input className="dz-input" type="url" placeholder="https://app.cal.com/video/…" aria-label="Video link"
+                      value={draft.consult_link ?? ''} onChange={(e) => pd({ consult_link: e.target.value.trim() || null })} />
+                  </label>
+                  <p className="rq-hint">{draft.consult_at ? 'Shows on your Calendar.' : 'The receptionist fills this in when it books. You can also add one yourself.'}</p>
                   <h3 className="rq-label" style={{ marginTop: 18 }}>Follow up</h3>
                   <input className="dz-input" type="date" aria-label="Follow-up date"
                     value={draft.follow_up_at ?? ''} onChange={(e) => pd({ follow_up_at: e.target.value || undefined })} />

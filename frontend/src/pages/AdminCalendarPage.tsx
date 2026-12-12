@@ -108,7 +108,8 @@ export function AdminCalendarPage() {
           {!loaded ? <Sk w="100%" h={60} /> : list.length === 0 ? (
             <p className="cal-empty">{picked ? 'Nothing on this day.' : 'Nothing booked yet. Consultations the receptionist books show up here.'}</p>
           ) : list.map((e, i) => (
-            <button key={i} type="button" className="cal-item" onClick={() => open(e.row)}>
+            <div key={i}>
+            <button type="button" className="cal-item" onClick={() => open(e.row)}>
               <SourceIcon row={e.row} size={40} />
               <span className="cal-item-t">
                 <span>{e.kind === 'consult' ? 'Consultation' : 'Follow up'} · {fullName(e.row)}</span>
@@ -116,6 +117,13 @@ export function AdminCalendarPage() {
               </span>
               <span className={`cal-tag is-${e.kind}`}>{e.kind === 'consult' ? I.calendar : I.clock}</span>
             </button>
+            {e.kind === 'consult' && (e.row.consult_link || e.row.phone) && (
+              <div className="cal-item-links">
+                {e.row.consult_link && <a href={e.row.consult_link} target="_blank" rel="noreferrer">{I.external} Join video</a>}
+                {e.row.phone && <a href={`tel:${e.row.phone}`}>{I.phone} Call instead</a>}
+              </div>
+            )}
+            </div>
           ))}
         </aside>
       </div>
