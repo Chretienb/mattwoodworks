@@ -7,10 +7,10 @@ const spotlightCaptions: Pick<PortfolioItem, 'captionLabel' | 'captionSub'>[] = 
 ]
 
 const nextCaptions: Pick<PortfolioItem, 'captionLabel' | 'captionSub'>[] = [
-  { captionLabel: 'Selected dining', captionSub: 'Custom table · Utah' },
+  { captionLabel: 'Coffee table', captionSub: 'Custom table · Utah' },
   { captionLabel: 'Built-in millwork', captionSub: 'Figure-matched · 2024' },
-  { captionLabel: 'Office / desk', captionSub: 'Solid hardwood' },
-  { captionLabel: 'Live edge', captionSub: 'Natural edge · epoxy-ready' },
+  { captionLabel: 'Dining table', captionSub: 'Live edge · Solid hardwood' },
+  { captionLabel: 'Headboard wall', captionSub: 'Bedroom feature wall' },
 ]
 
 function defaultPortfolio(): PortfolioItem[] {
@@ -105,7 +105,7 @@ export const defaultSiteContent: SiteContent = {
     {
       n: '01',
       title: 'Solid wood tables',
-      desc: 'Dining, coffee, and accent tables in premium hardwoods. Live edge and epoxy when you want a statement.',
+      desc: 'Dining, coffee, and accent tables in premium hardwoods. Live edge and epoxy when you want to make a statement.',
     },
     {
       n: '02',
