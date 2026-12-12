@@ -4,6 +4,7 @@ const links = [
   { label: 'About', href: '#about' },
   { label: 'Work', href: '#portfolio' },
   { label: 'Services', href: '#services' },
+  { label: 'Guitars', href: '/guitars' },
   { label: 'Process', href: '#process' },
   { label: 'Partners', href: '#partners' },
 ] as const
@@ -21,7 +22,7 @@ export function SiteHeader() {
         </Link>
         <ul className="nt-links">
           {links.map((item) => (
-            <li key={item.href}><a href={to(item.href)}>{item.label}</a></li>
+            <li key={item.href}>{item.href.startsWith('/') ? <Link to={item.href}>{item.label}</Link> : <a href={to(item.href)}>{item.label}</a>}</li>
           ))}
         </ul>
         <div className="nt-nav-end">

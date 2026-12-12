@@ -31,9 +31,9 @@ export const defaultSiteContent: SiteContent = {
   v: 1,
   hero: {
     kicker: 'Matthew Harder · Custom woodworks · Est. 2021',
-    titleLineBefore: 'Craft',
-    titleEm: 'without',
-    titleLineAfter: 'compromise',
+    titleLineBefore: 'Awaken',
+    titleEm: 'the',
+    titleLineAfter: 'Grain',
     body: 'Bespoke furniture, built-in millwork, and custom acoustic guitars for clients who notice grain, joinery, and the way wood rings. Built in Utah — shipped and installed with care.',
     image: {
       src: '/images/hero-dining-table.png',

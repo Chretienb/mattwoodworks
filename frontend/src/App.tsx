@@ -12,6 +12,7 @@ import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { PrivacyPage } from './pages/PrivacyPage'
 import { CardPage } from './pages/CardPage'
+import { GuitarsPage } from './pages/GuitarsPage'
 
 export default function App() {
   return (
@@ -21,6 +22,7 @@ export default function App() {
       <Route path="/estimate" element={<EstimatePage />} />
       <Route path="/privacy" element={<PrivacyPage />} />
       <Route path="/card" element={<CardPage />} />
+      <Route path="/guitars" element={<GuitarsPage />} />
       <Route path="/login" element={<LoginPage />} />
 
       <Route element={<RequireAdmin />}>

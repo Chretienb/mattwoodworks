@@ -4,6 +4,7 @@ import { useSiteContent } from '../../context/SiteContentContext'
 const nav = [
   { label: 'About', href: '#about' },
   { label: 'Services', href: '#services' },
+  { label: 'Guitars', href: '/guitars' },
   { label: 'Work', href: '#portfolio' },
   { label: 'Process', href: '#process' },
   { label: 'Partners', href: '#partners' },

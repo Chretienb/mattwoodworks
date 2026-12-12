@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { GuitarLabel } from './GuitarsPage'
+import '../site/guitars.css'
 import { SiteFooter } from '../components/site/SiteFooter'
 import { SiteHeader } from '../components/site/SiteHeader'
 import { useSiteContent } from '../context/SiteContentContext'
@@ -172,6 +174,21 @@ export function HomePage() {
                 <h3>{servicesHead.ctaLabel}</h3>
                 <span className="nt-pill nt-pill--light" style={{ alignSelf: 'flex-start' }}>Free estimate <Arrow /></span>
               </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* ── Matthew Harder Guitars ── */}
+        <section id="guitars" className="nt-section" style={{ paddingTop: 0 }} aria-label="Matthew Harder Guitars">
+          <div className="nt-wrap">
+            <div data-reveal className="gt-feature">
+              <GuitarLabel />
+              <div>
+                <p className="nt-eyebrow">Instruments</p>
+                <h2 className="gt-feature-title">Matthew Harder Guitars</h2>
+                <p className="gt-feature-body">The same hands and the same fluency in wood that build Matt&rsquo;s furniture, voiced into acoustic guitars that breathe and resonate. Each one bespoke, built to be handed down.</p>
+                <Link to="/guitars" className="nt-pill nt-pill--lg">Explore the guitars</Link>
+              </div>
             </div>
           </div>
         </section>

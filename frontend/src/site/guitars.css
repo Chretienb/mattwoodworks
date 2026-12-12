@@ -1,0 +1,47 @@
+/* Matthew Harder Guitars: warm, quiet, the label as the hero */
+.gt-label { display: block; }
+.gt-label img { display: block; width: 100%; height: auto; border-radius: 50%; box-shadow: 0 30px 60px -24px rgba(60, 38, 18, 0.45), 0 0 0 1px rgba(28, 25, 22, 0.05); }
+
+.gt-hero { padding: clamp(40px, 7vw, 100px) 0 clamp(40px, 6vw, 80px); }
+.gt-hero-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+.gt-title { margin: 16px 0 0; font-family: var(--serif); font-weight: 400; font-size: clamp(52px, 8vw, 112px); line-height: 0.95; letter-spacing: -0.045em; color: #1c1916; }
+.gt-lead { margin: 26px 0 0; max-width: 520px; font-size: clamp(16px, 1.4vw, 19px); line-height: 1.7; color: #5d564f; }
+.gt-cta { margin-top: 34px; }
+.gt-hero-label { max-width: 460px; width: 100%; justify-self: center; transform: rotate(-3deg); }
+
+.gt-story-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+.gt-photo { margin: 0; overflow: hidden; border-radius: 22px; background: #efe9e1; }
+.gt-photo img { display: block; width: 100%; height: 100%; object-fit: cover; aspect-ratio: 4 / 5; }
+.gt-photo--wide img { aspect-ratio: 16 / 11; }
+.gt-pillars { display: flex; flex-direction: column; gap: 34px; }
+.gt-pillars article { padding-top: 26px; border-top: 1px solid rgba(28, 25, 22, 0.1); }
+.gt-pillars article:first-child { padding-top: 0; border-top: 0; }
+.gt-num { margin: 0 0 10px; font-size: 13px; letter-spacing: 0.14em; color: #8a5a33; }
+.gt-pillars h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 2.6vw, 34px); letter-spacing: -0.02em; color: #1c1916; }
+.gt-pillars p:not(.gt-num) { margin: 12px 0 0; font-size: 16px; line-height: 1.75; color: #5d564f; max-width: 520px; }
+
+.gt-close-inner { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: clamp(32px, 6vw, 80px); align-items: center; }
+.gt-close-title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(36px, 4.4vw, 60px); letter-spacing: -0.035em; line-height: 1; color: #1c1916; }
+.gt-close-text p { margin: 18px 0 30px; font-size: 16px; line-height: 1.7; color: #5d564f; }
+
+/* Home page feature */
+.gt-feature { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 96px); align-items: center; padding: clamp(32px, 5vw, 64px); border-radius: 28px; background: linear-gradient(135deg, #f6efe4 0%, #efe5d6 100%); }
+.gt-feature .gt-label { max-width: 360px; width: 100%; justify-self: center; transform: rotate(-3deg); }
+.gt-feature-title { margin: 14px 0 0; font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 5.4vw, 76px); letter-spacing: -0.04em; line-height: 0.98; color: #1c1916; }
+.gt-feature p.gt-feature-body { margin: 20px 0 30px; max-width: 480px; font-size: 16px; line-height: 1.75; color: #5d564f; }
+
+@media (max-width: 860px) {
+  .gt-hero-grid, .gt-story-grid, .gt-close-inner, .gt-feature { grid-template-columns: 1fr; }
+  .gt-hero-label { max-width: 300px; order: -1; }
+  .gt-feature .gt-label { max-width: 240px; }
+  .gt-photo img { aspect-ratio: 4 / 3; }
+}
+
+/* The label: keep its wrapper (the site sets pictures to display:contents), crop the white corners */
+.nt picture.gt-label { display: block; aspect-ratio: 1; overflow: hidden; border-radius: 50%; box-shadow: 0 30px 60px -24px rgba(60, 38, 18, 0.45), 0 0 0 1px rgba(28, 25, 22, 0.05); }
+.nt picture.gt-label img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; box-shadow: none; transform: scale(1.085); }
+.nt picture.gt-label.gt-hero-label, .gt-feature .nt picture.gt-label, .gt-feature picture.gt-label { justify-self: center; }
+.nt .gt-photo picture { display: contents; }
+.nt picture.gt-label img { transform: scale(1.13); }
+.gt-photo--wide img { aspect-ratio: 4 / 5; object-position: center 40%; }
+.gt-close-inner { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
