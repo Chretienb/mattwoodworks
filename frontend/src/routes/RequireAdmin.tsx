@@ -1,16 +1,13 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { BrandLoader } from '../components/admin/BrandLoader'
 
 export function RequireAdmin() {
   const { token, hydrated } = useAuth()
   const location = useLocation()
 
   if (!hydrated) {
-    return (
-      <div className="page-fill center muted" aria-busy="true">
-        Loading…
-      </div>
-    )
+    return <BrandLoader />
   }
 
   if (!token) {

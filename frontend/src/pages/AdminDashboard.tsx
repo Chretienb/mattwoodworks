@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { fetchEstimates, patchEstimate, type EstimateRow, type LeadStatus } from '../api/estimates'
-import { Avatar, PageHead, Segmented } from '../admin/ui'
+import { fetchEstimates, type EstimateRow, type LeadStatus } from '../api/estimates'
+import { PageHead, Segmented, Sk, SkRows, SourceIcon, StepIcon } from '../admin/ui'
 import { I } from '../admin/icons'
-import { STATUS, fullName, money, moneyShort, statusOf } from '../admin/lead'
+import { STATUS, contactOf, fullName, isLikelySpam, money, moneyShort, nextStep, statusOf } from '../admin/lead'
 
 const DAY = 24 * 60 * 60 * 1000
 type Period = 'all' | '30'
@@ -61,48 +61,57 @@ export function AdminDashboard() {
   const open = leads.filter((l) => !['won', 'lost'].includes(st(l)))
   const openValue = open.reduce((t, l) => t + amt(l), 0)
   const won = stage('won'), lost = stage('lost')
-  const winRate = won.count + lost.count ? Math.round((won.count / (won.count + lost.count)) * 100) : 0
+  // Win rate = jobs won ÷ jobs decided. "Decided" means marked Won (client said yes) or Lost (client said no).
+  const decided = won.count + lost.count
+  const winRate = decided ? Math.round((won.count / decided) * 100) : 0
+  const openQuoted = open.filter((l) => amt(l) > 0).length
+  const wonNoAmount = leads.filter((l) => st(l) === 'won' && !amt(l)).length
+  const jobs = (n: number) => `${n} ${n === 1 ? 'job' : 'jobs'}`
 
-  const today = new Date(now).toISOString().slice(0, 10)
-  const tomorrow = new Date(now + DAY).toISOString().slice(0, 10)
-  const followUps = all
-    .filter((l) => l.follow_up_at && l.follow_up_at <= new Date(now + 7 * DAY).toISOString().slice(0, 10) && !['won', 'lost'].includes(st(l)))
-    .sort((a, b) => (a.follow_up_at! < b.follow_up_at! ? -1 : 1))
-  const dueNow = followUps.filter((l) => l.follow_up_at! <= today)
-  const overdue = followUps.filter((l) => l.follow_up_at! < today)
-  const newOnes = all.filter((l) => st(l) === 'new').length
+  // Next steps: every open request's one action, most urgent first
+  const steps = all
+    .map((row) => ({ row, step: nextStep(row, now) }))
+    .filter((x): x is { row: EstimateRow; step: NonNullable<ReturnType<typeof nextStep>> } => !!x.step)
+    .sort((a, b) => a.step.rank - b.step.rank || (a.row.created_at ?? '').localeCompare(b.row.created_at ?? ''))
+  const todo = steps.filter((x) => x.step.tone === 'late' || x.step.tone === 'today')
+  const lateCount = steps.filter((x) => x.step.tone === 'late').length
 
   const top = [...leads]
-    .filter((l) => !['lost'].includes(st(l)))
+    .filter((l) => !['lost'].includes(st(l)) && !isLikelySpam(l))
     .sort((a, b) => amt(b) - amt(a) || (b.created_at ?? '').localeCompare(a.created_at ?? ''))
     .slice(0, 5)
-
-  // Done: clears the follow-up date (the request stays as it is)
-  async function markDone(row: EstimateRow) {
-    if (!token || !row.id) return
-    setAll((prev) => prev.map((r) => (r.id === row.id ? { ...r, follow_up_at: null } : r)))
-    try { await patchEstimate(token, row.id, { follow_up_at: null }) }
-    catch { setAll((prev) => prev.map((r) => (r.id === row.id ? { ...r, follow_up_at: row.follow_up_at } : r))) }
-  }
 
   const hour = new Date(now).getHours()
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
   const name = user?.email?.split('@')[0] ?? 'there'
   const summary = [
-    dueNow.length ? `${dueNow.length} follow-up${dueNow.length === 1 ? '' : 's'} due` : null,
-    newOnes ? `${newOnes} new request${newOnes === 1 ? '' : 's'} to answer` : null,
+    todo.length ? `${todo.length} thing${todo.length === 1 ? '' : 's'} to do today` : null,
   ].filter(Boolean).join(' and ')
 
   const chartMax = Math.max(...byStage.map((b) => (chartBy === 'value' ? b.sum : b.count)), 1)
-  const niceMax = chartBy === 'value' ? Math.ceil(chartMax / 4 / 500) * 500 * 4 || 4 : Math.max(4, Math.ceil(chartMax / 4) * 4)
-  const dash = (n: number | string) => (loaded ? n : '–')
+  // Four even steps on round numbers: 1, 2, 2.5 or 5 × a power of ten ($1.5k steps are confusing; $2k aren't)
+  const niceStep = (raw: number) => {
+    const p = 10 ** Math.floor(Math.log10(raw)), f = raw / p
+    return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p
+  }
+  const niceMax = chartBy === 'value' ? niceStep(Math.max(chartMax, 400) / 4) * 4 : Math.max(4, Math.ceil(chartMax / 4) * 4)
+  const dash = (n: number | string) => (loaded ? n : <Sk w={120} h={34} />)
 
   return (
     <div className="dz-fit">
       <PageHead
         title={`${greeting}, ${name}`}
-        sub={loaded ? (summary ? `You have ${summary}.` : 'You’re all caught up.') : 'Loading…'}
-        action={<Segmented<Period> value={period} onChange={setPeriod} options={[{ value: 'all', label: 'All time' }, { value: '30', label: 'Last 30 days' }]} />}
+        sub={loaded ? (summary ? `You have ${summary}.` : 'You’re all caught up.') : <Sk w={260} h={14} />}
+        action={
+          <div className={`dz-period is-${period}`} role="tablist" aria-label="Time period">
+            <span className="dz-period-ic" aria-hidden="true">{I.calendar}</span>
+            <span className="dz-period-track">
+              <span className="dz-period-pill" aria-hidden="true" />
+              <button type="button" role="tab" aria-selected={period === 'all'} onClick={() => setPeriod('all')}>All time</button>
+              <button type="button" role="tab" aria-selected={period === '30'} onClick={() => setPeriod('30')}>Last 30 days</button>
+            </span>
+          </div>
+        }
       />
 
       <div className="dz-stats">
@@ -121,14 +130,14 @@ export function AdminDashboard() {
         <div className="dz-card dz-stat">
           <p className="dz-stat-label">Win rate</p>
           <span className="dz-stat-icon">{I.target}</span>
-          <p className="dz-stat-n">{dash(`${winRate}%`)}</p>
+          <p className="dz-stat-n">{dash(decided ? `${winRate}%` : '—')}</p>
           <p className="dz-stat-foot"><span className="dz-up">{won.count} won</span> · {lost.count} lost</p>
         </div>
         <div className="dz-card dz-stat">
-          <p className="dz-stat-label">Follow-ups due</p>
+          <p className="dz-stat-label">To do today</p>
           <span className="dz-stat-icon">{I.check}</span>
-          <p className="dz-stat-n">{dash(dueNow.length)}</p>
-          <p className="dz-stat-foot">{overdue.length ? <span className="dz-warn">{overdue.length} overdue</span> : <span className="dz-up">Nothing overdue</span>}</p>
+          <p className="dz-stat-n">{dash(todo.length)}</p>
+          <p className="dz-stat-foot">{lateCount ? <span className="dz-warn">{lateCount} overdue</span> : <span className="dz-up">Nothing overdue</span>}</p>
         </div>
       </div>
 
@@ -174,15 +183,20 @@ export function AdminDashboard() {
             <div>
               <div className="dz-gauge">
                 <Gauge pct={winRate} />
-                <div className="dz-gauge-n">{winRate}%</div>
+                <div className="dz-gauge-n">{decided ? `${winRate}%` : '—'}</div>
               </div>
-              <p className="dz-gauge-cap">of decided requests were won</p>
+              <p className="dz-gauge-cap">
+                {decided
+                  ? <>Won <strong>{won.count}</strong> of <strong>{decided}</strong> decided {decided === 1 ? 'job' : 'jobs'}</>
+                  : 'No jobs decided yet'}
+              </p>
+              <p className="dz-gauge-def">Decided = marked Won or Lost</p>
             </div>
             <dl className="dz-gauge-kv">
-            <div className="dz-kv"><dt>Quoted</dt><dd>{money(quotedValue)}</dd></div>
-            <div className="dz-kv"><dt>Won so far</dt><dd>{money(won.sum)}</dd></div>
-            <div className="dz-kv"><dt>Still open</dt><dd>{money(openValue)}</dd></div>
-            <div className="dz-kv"><dt>Lost</dt><dd>{money(lost.sum)}</dd></div>
+              <div className="dz-kv"><dt>Won<small>{jobs(won.count)}{wonNoAmount ? ` · ${wonNoAmount === won.count ? 'no amount yet' : `${wonNoAmount} without amount`}` : ''}</small></dt><dd className="dz-up">{money(won.sum)}</dd></div>
+              <div className="dz-kv"><dt>Still open<small>{jobs(openQuoted)} quoted</small></dt><dd>{money(openValue)}</dd></div>
+              <div className="dz-kv"><dt>Lost<small>{jobs(lost.count)}</small></dt><dd>{money(lost.sum)}</dd></div>
+              <div className="dz-kv dz-kv--total"><dt>Total quoted</dt><dd>{money(quotedValue)}</dd></div>
             </dl>
           </div>
         </section>
@@ -191,28 +205,23 @@ export function AdminDashboard() {
       <div className="dz-grid-low">
         <section className="dz-card">
           <div className="dz-card-head">
-            <h2 className="dz-card-title">Follow-ups</h2>
+            <h2 className="dz-card-title">Next steps</h2>
             <Link to="/admin/leads" className="dz-link">View all</Link>
           </div>
-          <div className="dz-list dz-fill">
-            {!loaded ? <p className="dz-empty">Loading…</p>
-              : followUps.length === 0 ? <p className="dz-empty">No follow-ups this week.</p>
-              : followUps.slice(0, 6).map((row, i) => {
-                const late = row.follow_up_at! < today
-                const when = late ? 'Overdue' : row.follow_up_at === today ? 'Today' : row.follow_up_at === tomorrow ? 'Tomorrow'
-                  : new Date(row.follow_up_at! + 'T12:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
-                return (
-                  <div key={row.id ?? i} className="dz-row">
-                    <input type="checkbox" className="dz-check" aria-label={`Mark follow-up with ${fullName(row)} done`} onChange={() => void markDone(row)} />
-                    <span className="dz-fu-icon">{row.phone ? I.phone : I.mail}</span>
-                    <div className="dz-row-body">
-                      <p className="dz-row-title">{row.phone ? 'Call' : 'Email'} {fullName(row)}</p>
-                      <p className="dz-row-sub">{row.project_type ?? 'General'} · {statusOf(row.status).label}</p>
-                    </div>
-                    <span className={`dz-fu-when${late ? ' is-late' : ''}`}>{when}</span>
-                  </div>
-                )
-              })}
+          <div className="dz-steps dz-fill">
+            {!loaded ? <SkRows n={4} />
+              : steps.length === 0 ? <p className="dz-empty">Nothing waiting on you. Nice.</p>
+              : steps.slice(0, 6).map(({ row, step }, i) => (
+                <button key={row.id ?? i} type="button" className="dz-step"
+                  onClick={() => navigate(row.id ? `/admin/leads?open=${encodeURIComponent(row.id)}` : `/admin/leads?q=${encodeURIComponent(contactOf(row))}`)}>
+                  <StepIcon tone={step.tone} />
+                  <span className="dz-step-body">
+                    <span className="dz-step-title">{step.verb} <strong>{fullName(row)}</strong></span>
+                    <span className="dz-step-sub">{row.project_type?.trim() || 'General'} · {step.why}</span>
+                  </span>
+                  <span className={`dz-step-when is-${step.tone}`}>{step.when}</span>
+                </button>
+              ))}
           </div>
         </section>
 
@@ -221,35 +230,29 @@ export function AdminDashboard() {
             <h2 className="dz-card-title">Top estimates</h2>
             <Link to="/admin/leads" className="dz-link">Open estimates</Link>
           </div>
-          {!loaded ? <p className="dz-empty">Loading…</p> : top.length === 0 ? <p className="dz-empty">No estimate requests yet.</p> : (
-            <div className="dz-fill"><table className="dz-table">
-              <thead>
-                <tr><th>Client</th><th>Stage</th><th className="num">Value</th><th className="num hide-sm">Received</th></tr>
-              </thead>
-              <tbody>
-                {top.map((row, i) => {
-                  const s = statusOf(row.status)
-                  return (
-                    <tr key={row.id ?? i} onClick={() => navigate(`/admin/leads?q=${encodeURIComponent(row.email)}`)}>
-                      <td>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                          <Avatar name={row.first_name ?? row.email} color={s.color} size={30} />
-                          <div style={{ minWidth: 0 }}>
-                            <div className="dz-cell-name">{fullName(row)}</div>
-                            <div className="dz-cell-sub">{row.project_type ?? 'General'}</div>
-                          </div>
-                        </div>
-                      </td>
-                      <td><span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}><span className="dz-dot" style={{ background: s.color }} />{s.label}</span></td>
-                      <td className="num">{amt(row) ? money(amt(row)) : <span className="dz-muted">—</span>}</td>
-                      <td className="num hide-sm" style={{ fontWeight: 400, color: 'var(--text-2)' }}>
-                        {row.created_at ? new Date(row.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '—'}
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table></div>
+          {!loaded ? <SkRows n={5} /> : top.length === 0 ? <p className="dz-empty">No estimate requests yet.</p> : (
+            <div className="dz-fill dz-toplist">
+              {top.map((row, i) => {
+                const s = statusOf(row.status)
+                const v = amt(row)
+                const day = row.created_at ? new Date(row.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''
+                return (
+                  <button key={row.id ?? i} type="button" className="dz-top-row"
+                    onClick={() => navigate(row.id ? `/admin/leads?open=${encodeURIComponent(row.id)}` : `/admin/leads?q=${encodeURIComponent(contactOf(row))}`)}>
+                    <span className="dz-top-rank">{i + 1}</span>
+                    <SourceIcon row={row} size={38} />
+                    <span className="dz-top-who">
+                      <span className="dz-top-name">{fullName(row)}</span>
+                      <span className="dz-top-project">{row.project_type?.trim() || 'General'}</span>
+                    </span>
+                    <span className="dz-top-right">
+                      <span className={`dz-top-value${v ? '' : ' is-none'}`}>{v ? money(v) : 'No quote yet'}</span>
+                      <span className="dz-top-meta"><span style={{ color: s.color, fontWeight: 500 }}>{s.label}</span>{day ? ` · ${day}` : ''}</span>
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
           )}
         </section>
       </div>

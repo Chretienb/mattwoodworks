@@ -1,0 +1,50 @@
+/* Staff sign in: the website's look (paper, General Sans, dark pill) with the dining table beside it */
+.lg {
+  min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: 1.05fr 1fr;
+  background: #f7f4ef; color: #1c1916; font-family: 'Poppins', -apple-system, sans-serif;
+}
+.lg-photo { position: relative; overflow: hidden; background: #efeae2; }
+.lg-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lg-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 60%, rgba(28, 25, 22, 0.45)); }
+.lg-photo-cap { position: absolute; left: 32px; bottom: 28px; z-index: 1; margin: 0; color: #fff; font-size: 13px; letter-spacing: 0.02em; }
+
+.lg-panel { display: flex; flex-direction: column; justify-content: space-between; padding: clamp(28px, 4vw, 56px) clamp(28px, 6vw, 96px); }
+.lg-logo { align-self: flex-start; display: inline-flex; }
+.lg-logo img { width: 56px; height: 56px; }
+.lg-form-wrap { width: 100%; max-width: 380px; }
+.lg-eyebrow { margin: 0 0 14px; font-size: 13px; color: #8a5a33; }
+.lg-title { margin: 0; font-family: 'General Sans', 'Poppins', sans-serif; font-weight: 400; font-size: clamp(44px, 5vw, 64px); letter-spacing: -0.045em; line-height: 1; }
+.lg-sub { margin: 16px 0 40px; font-size: 15px; line-height: 1.6; color: #5d564f; }
+.lg-form { display: flex; flex-direction: column; gap: 10px; }
+.lg-label { font-size: 13px; color: #5d564f; }
+.lg-pw { position: relative; }
+.lg-input {
+  width: 100%; height: 54px; padding: 0 52px 0 18px; border: 1px solid #ddd5ca; border-radius: 14px; outline: none;
+  background: #fff; color: #1c1916; font: inherit; font-size: 16px; transition: border-color 0.15s, box-shadow 0.15s;
+}
+.lg-input:focus { border-color: #1c1916; box-shadow: 0 0 0 4px rgba(28, 25, 22, 0.06); }
+.lg-eye { position: absolute; top: 50%; right: 10px; transform: translateY(-50%); display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: #8a8178; cursor: pointer; }
+.lg-eye:hover { background: #f2ede6; color: #1c1916; }
+.lg-err { margin: 2px 0 0; font-size: 14px; color: #b3261e; }
+.lg-btn {
+  margin-top: 14px; height: 54px; border: 0; border-radius: 999px; background: #1c1916; color: #f7f4ef; cursor: pointer;
+  font: 500 15px 'Poppins', sans-serif; letter-spacing: 0.01em; transition: background 0.15s, opacity 0.15s;
+}
+.lg-btn:hover:not(:disabled) { background: #3a332d; }
+.lg-btn:disabled { opacity: 0.4; cursor: default; }
+.lg-back { align-self: flex-start; font-size: 14px; color: #8a8178; text-decoration: none; }
+.lg-back:hover { color: #1c1916; }
+
+@media (max-width: 860px) {
+  .lg { grid-template-columns: 1fr; }
+  .lg-photo { display: none; }
+  .lg-panel { min-height: 100dvh; gap: 56px; padding: 28px 24px 32px; }
+}
+
+/* Phones: no layout jump when the keyboard opens; the field scrolls into view above it */
+@media (max-width: 860px) {
+  .lg-panel { min-height: 100svh; justify-content: flex-start; gap: 44px; }
+  .lg-form-wrap { margin-top: auto; margin-bottom: auto; }
+  .lg-sub { margin-bottom: 28px; }
+  .lg-input { scroll-margin-bottom: 140px; }
+}

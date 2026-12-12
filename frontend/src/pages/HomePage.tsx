@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { submitEstimateRequest } from '../api/estimates'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { SiteFooter } from '../components/site/SiteFooter'
 import { SiteHeader } from '../components/site/SiteHeader'
 import { useSiteContent } from '../context/SiteContentContext'
@@ -41,8 +41,6 @@ const Arrow = () => (
 export function HomePage() {
   const { content } = useSiteContent()
   const reduceMotion = usePrefersReducedMotion()
-  const [enquiryStatus, setEnquiryStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
-  const [enquiryDetail, setEnquiryDetail] = useState<string | null>(null)
 
   const portfolio = content.portfolio
   // The first 3 photos are the large room cards; every other photo sits on the scrolling shelf.
@@ -63,45 +61,6 @@ export function HomePage() {
   const scrollStrip = (dir: 1 | -1) =>
     stripRef.current?.scrollBy({ left: dir * stripRef.current.clientWidth * 0.8, behavior: reduceMotion ? 'auto' : 'smooth' })
 
-  async function submitEnquiry(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    const form = e.currentTarget
-    const fd = new FormData(form)
-    const email = String(fd.get('email') ?? '').trim()
-    if (!email) return
-
-    setEnquiryStatus('sending')
-    setEnquiryDetail(null)
-    try {
-      await submitEstimateRequest({
-        first_name: String(fd.get('firstName') ?? '').trim() || undefined,
-        last_name: String(fd.get('lastName') ?? '').trim() || undefined,
-        email,
-        phone: String(fd.get('phone') ?? '').trim() || undefined,
-        project_type: String(fd.get('project') ?? '').trim() || undefined,
-        message: String(fd.get('message') ?? '').trim() || undefined,
-      })
-      setEnquiryStatus('sent')
-      setEnquiryDetail(
-        'Thanks — your enquiry was sent. We will get back to you soon.',
-      )
-      form.reset()
-    } catch (err) {
-      setEnquiryStatus('error')
-      setEnquiryDetail(
-        err instanceof Error
-          ? err.message
-          : 'Could not reach the server. Try email or check that the API is running.',
-      )
-    }
-  }
-
-  function onEnquiryFormChange() {
-    if (enquiryStatus === 'sent' || enquiryStatus === 'error') {
-      setEnquiryStatus('idle')
-      setEnquiryDetail(null)
-    }
-  }
 
   const { hero, about, servicesHead, services, inspiration, portfolioHead, quote, processHead, process, contact, partners } =
     content
@@ -122,6 +81,9 @@ export function HomePage() {
               <div className="nt-hero-side">
                 <p className="nt-eyebrow">{hero.kicker}</p>
                 <p>{hero.body}</p>
+                <div className="nt-hero-cta">
+                  <Link to="/estimate" className="nt-pill">Free estimate</Link>
+                </div>
               </div>
             </div>
             <div data-reveal className="nt-hero-imgs">
@@ -129,7 +91,6 @@ export function HomePage() {
                 <Photo src={hero.image.src} srcSet={hero.image.srcSet || undefined} alt={hero.image.alt}
                   width={hero.image.width ?? 1536} height={hero.image.height ?? 2048} decoding="async" fetchPriority="high"
                   sizes="(min-width: 761px) 60vw, 100vw" />
-                {hero.tagPrint ? <span className="nt-hero-tag">{hero.tagPrint}</span> : null}
               </figure>
               <figure>
                 <Photo src={about.images.guitarHead.src} alt={about.images.guitarHead.alt}
@@ -138,6 +99,11 @@ export function HomePage() {
             </div>
           </div>
         </section>
+
+        {/* ── Talk to us: the second screen ── */}
+        <div className="nt-wrap" style={{ marginTop: 'clamp(16px, 3vw, 28px)' }}>
+          <VoiceReceptionist feature />
+        </div>
 
         {/* ── About ── */}
         <section id="about" className="nt-section" aria-label="About">
@@ -202,10 +168,10 @@ export function HomePage() {
                   <p>{s.desc}</p>
                 </div>
               ))}
-              <a href="#contact" className="nt-feature nt-feature--cta">
+              <Link to="/estimate" className="nt-feature nt-feature--cta">
                 <h3>{servicesHead.ctaLabel}</h3>
-                <span className="nt-pill nt-pill--light" style={{ alignSelf: 'flex-start' }}>Begin a commission <Arrow /></span>
-              </a>
+                <span className="nt-pill nt-pill--light" style={{ alignSelf: 'flex-start' }}>Free estimate <Arrow /></span>
+              </Link>
             </div>
           </div>
         </section>
@@ -277,7 +243,7 @@ export function HomePage() {
                 <ul>{partners.names.map((n) => <li key={n}>{n}</li>)}</ul>
               </div>
             )}
-            <a href="#contact" className="nt-pill nt-pill--lg" style={{ marginTop: 34 }}>{partners.ctaLabel} <Arrow /></a>
+            <Link to="/estimate" className="nt-pill nt-pill--lg" style={{ marginTop: 34 }}>{partners.ctaLabel} <Arrow /></Link>
           </div>
         </section>
 
@@ -328,46 +294,15 @@ export function HomePage() {
               </dl>
             </div>
 
-            <div className="nt-form-card">
-              {enquiryStatus === 'sent' ? (
-                <div className="nt-sent" role="status">
-                  <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="15" stroke="currentColor" strokeWidth="1.5" /><path d="M10 16.5l4 4 8-8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                  <h3>Request received</h3>
-                  <p>We&rsquo;ll be in touch within 24 hours to talk through your project.</p>
-                </div>
-              ) : (
-                <>
-                  <h3>{contact.formEyebrow || 'Free estimate'}</h3>
-                  <p>Tell us about your project. We reply within 24 hours.</p>
-                  <form className="nt-form" onSubmit={(ev) => { void submitEnquiry(ev) }} onInput={onEnquiryFormChange}>
-                    <div className="nt-two">
-                      <input name="firstName" className="nt-in" type="text" autoComplete="given-name" placeholder="First name" aria-label="First name" />
-                      <input name="lastName" className="nt-in" type="text" autoComplete="family-name" placeholder="Last name" aria-label="Last name" />
-                    </div>
-                    <div className="nt-two">
-                      <input name="email" className="nt-in" type="email" autoComplete="email" placeholder="Email *" aria-label="Email" required />
-                      <input name="phone" className="nt-in" type="tel" autoComplete="tel" placeholder="Phone" aria-label="Phone" />
-                    </div>
-                    <input name="project" className="nt-in" type="text" placeholder="Project type, e.g. dining table, built-ins, guitar" aria-label="Project type" />
-                    <textarea name="message" className="nt-in" placeholder="Describe your vision: size, wood, timeline…" aria-label="Describe your vision" />
-                    <button type="submit" className="nt-pill nt-pill--lg" disabled={enquiryStatus === 'sending'}>
-                      {enquiryStatus === 'sending' ? <><span className="nt-spin" aria-hidden="true" /> Sending…</> : <>Request free estimate <Arrow /></>}
-                    </button>
-                    {enquiryStatus === 'error' && enquiryDetail && (
-                      <p role="alert" className="nt-form-err">
-                        {enquiryDetail} — or email <a href={`mailto:${contact.email}`}>{contact.email}</a>
-                      </p>
-                    )}
-                  </form>
-                </>
-              )}
+            <div className="nt-contact-cta">
+              <p className="nt-lead" style={{ maxWidth: 360 }}>Tell us about your project, or talk to our receptionist. We reply within 24 hours.</p>
+              <Link to="/estimate" className="nt-pill nt-pill--lg">Free estimate <Arrow /></Link>
             </div>
           </div>
         </section>
       </main>
 
       <SiteFooter />
-      <VoiceReceptionist />
     </div>
   )
 }

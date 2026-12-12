@@ -1,29 +1,44 @@
-import { useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 import { saveSiteContent, uploadSiteImage } from '../api/siteContentApi'
 import { useAuth } from '../context/AuthContext'
 import { useSiteContent } from '../context/SiteContentContext'
 import { readFileAsBase64 } from '../lib/fileBase64'
 import type { SiteContent } from '../types/siteContent'
-import { PageHead, SaveBar, Tile } from '../admin/ui'
+import { PageHead, SaveBar, SkCards, Tile } from '../admin/ui'
 import { I } from '../admin/icons'
 
-/* ── Settings-style section: coloured tile, title, chevron ── */
-function Section({
-  title, icon, color, hint, children, defaultOpen = false,
-}: {
+/* ── The page is a menu of sections (left) and the open section's editor (right) ── */
+const SECTIONS: { title: string; icon: React.ReactNode; color: string; desc: string }[] = [
+  { title: 'Hero', icon: I.photo, color: '#FF9F0A', desc: 'The headline, intro and first photos' },
+  { title: 'Ticker', icon: I.list, color: '#0A84FF', desc: 'Short phrases used around the site' },
+  { title: 'About', icon: I.person, color: '#30D158', desc: 'Matthew’s story, photos and numbers' },
+  { title: 'Services', icon: I.hammer, color: '#FF453A', desc: 'What the studio makes' },
+  { title: 'Mood board', icon: I.board, color: '#BF5AF2', desc: 'The wide inspiration image' },
+  { title: 'Portfolio', icon: I.briefcase, color: '#5E5CE6', desc: 'Heading for the work section' },
+  { title: 'Partnerships', icon: I.people, color: '#AC8E68', desc: 'Working with architects and builders' },
+  { title: 'Quote', icon: I.quote, color: '#FF375F', desc: 'Matthew’s quote' },
+  { title: 'Process', icon: I.pulse, color: '#64D2FF', desc: 'The four steps' },
+  { title: 'Contact & footer', icon: I.mail, color: '#8E8E93', desc: 'Email, Instagram, studio and footer' },
+]
+const ActiveSection = createContext<string>('Hero')
+
+function Section({ title, icon, color, children }: {
   title: string; icon: React.ReactNode; color: string; hint?: string; children: React.ReactNode; defaultOpen?: boolean
 }) {
-  const [open, setOpen] = useState(defaultOpen)
+  const active = useContext(ActiveSection)
+  if (active !== title) return null
+  const desc = SECTIONS.find((x) => x.title === title)?.desc
   return (
-    <div className={`dz-section ${open ? 'is-open' : ''}`}>
-      <button type="button" className="dz-section-head" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-        <Tile color={color} size={30}>{icon}</Tile>
-        <span>{title}</span>
-        {hint && !open ? <span className="dz-section-hint" style={{ marginLeft: 'auto' }}>{hint}</span> : null}
-        <span className="dz-chev" style={hint && !open ? { marginLeft: 8 } : undefined}>{I.chevron}</span>
-      </button>
-      {open && <div className="dz-section-body">{children}</div>}
-    </div>
+    <section className="dz-editor">
+      <header className="dz-editor-head">
+        <Tile color={color} size={40}>{icon}</Tile>
+        <div>
+          <h2 className="dz-editor-title">{title}</h2>
+          {desc ? <p className="dz-editor-desc">{desc}</p> : null}
+        </div>
+      </header>
+      <div className="dz-editor-body">{children}</div>
+    </section>
   )
 }
 
@@ -81,6 +96,7 @@ export function AdminSitePage() {
   const [draft, setDraft] = useState<SiteContent | null>(null)
   const [saving, setSaving] = useState(false)
   const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null)
+  const [active, setActive] = useState('Hero')
 
   useEffect(() => {
     if (!loading) setDraft(structuredClone(content))
@@ -111,14 +127,25 @@ export function AdminSitePage() {
     } finally { setSaving(false) }
   }
 
-  if (loading && !draft) return <p className="dz-loading">Loading…</p>
+  if (loading && !draft) return <div className="dz-site"><SkCards n={8} h={58} /><SkCards n={1} h={520} /></div>
   if (!draft) return null
   const d = draft
 
   return (
     <>
-      <PageHead sub="Open a section to edit the words and photos on the website." />
+      <PageHead sub="Pick a part of the website, edit its words and photos, then save." />
 
+      <div className="dz-site">
+        <nav className="dz-site-nav" aria-label="Website sections">
+          {SECTIONS.map((x) => (
+            <button key={x.title} type="button" className={`dz-site-link${active === x.title ? ' is-on' : ''}`} onClick={() => setActive(x.title)} aria-current={active === x.title}>
+              <Tile color={x.color} size={30}>{x.icon}</Tile>
+              <span className="dz-site-link-text"><span>{x.title}</span><small>{x.desc}</small></span>
+            </button>
+          ))}
+        </nav>
+
+      <ActiveSection.Provider value={active}>
       <div className="dz-sections">
 
         <Section title="Hero" icon={I.photo} color="#FF9F0A" defaultOpen>
@@ -425,6 +452,8 @@ export function AdminSitePage() {
           </Field>
         </Section>
 
+      </div>
+      </ActiveSection.Provider>
       </div>
 
       <SaveBar msg={msg} busy={saving} disabled={!token} label="Save changes" onSave={() => void onSave()} />

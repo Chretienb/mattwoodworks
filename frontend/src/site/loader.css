@@ -1,0 +1,27 @@
+.bl {
+  position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 24px; text-align: center; background: #f7f4ef; color: #1c1916; font-family: Poppins, system-ui, sans-serif;
+  animation: bl-in 0.4s ease both;
+}
+.bl-mark { position: relative; width: 96px; height: 96px; display: grid; place-items: center; }
+.bl-mark img { width: 72px; height: 72px; border-radius: 50%; animation: bl-breathe 2.4s ease-in-out infinite; }
+.bl-ring {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 1.5px solid rgba(138, 90, 51, 0.14); border-top-color: #8a5a33;
+  animation: bl-spin 1.4s linear infinite;
+}
+.bl-name { margin: 26px 0 0; font-family: 'General Sans', Poppins, sans-serif; font-size: 20px; font-weight: 500; letter-spacing: -0.01em; }
+.bl-name span { display: block; margin-top: 2px; font-family: Poppins, sans-serif; font-size: 12px; font-weight: 400; letter-spacing: 0.14em; text-transform: uppercase; color: #8a8178; }
+.bl-line { position: relative; width: 140px; height: 2px; margin: 26px 0 0; border-radius: 2px; background: rgba(28, 25, 22, 0.08); overflow: hidden; }
+.bl-line span { position: absolute; top: 0; bottom: 0; width: 40%; border-radius: 2px; background: #8a5a33; animation: bl-slide 1.3s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
+.bl-label { margin: 16px 0 0; font-size: 14px; color: #6f675f; }
+.bl-slow { margin: 6px 0 0; max-width: 280px; font-size: 13px; color: #a39a90; opacity: 0; transform: translateY(4px); transition: opacity 0.5s, transform 0.5s; }
+.bl-slow.is-on { opacity: 1; transform: none; }
+@keyframes bl-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bl-spin { to { transform: rotate(360deg); } }
+@keyframes bl-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.94); } }
+@keyframes bl-slide { from { left: -40%; } to { left: 100%; } }
+@media (prefers-reduced-motion: reduce) {
+  .bl-ring, .bl-mark img, .bl-line span { animation: none; }
+  .bl-line span { left: 30%; }
+}

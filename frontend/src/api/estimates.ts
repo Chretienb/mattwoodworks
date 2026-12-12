@@ -20,10 +20,12 @@ export type EstimateRow = {
   quote_accepted?: boolean | null
   follow_up_at?: string | null
   responded_at?: string | null
+  /** quote builder line items (see admin/quote.ts) */
+  quote_items?: unknown
 }
 
 export type EstimatePatch = Partial<Pick<EstimateRow,
-  'status' | 'notes' | 'quote_amount' | 'quote_sent_at' | 'quote_accepted' | 'follow_up_at' | 'responded_at'
+  'status' | 'notes' | 'quote_amount' | 'quote_sent_at' | 'quote_accepted' | 'follow_up_at' | 'responded_at' | 'quote_items'
 >>
 
 export async function fetchEstimates(token: string): Promise<EstimateRow[]> {
@@ -34,7 +36,7 @@ export async function fetchEstimates(token: string): Promise<EstimateRow[]> {
   return res.json() as Promise<EstimateRow[]>
 }
 
-export async function patchEstimate(token: string, id: string, patch: EstimatePatch): Promise<void> {
+export async function patchEstimate(token: string, id: string, patch: EstimatePatch): Promise<{ ok: boolean; quote_items_saved?: boolean }> {
   const res = await fetch(`${apiBase()}/api/admin/estimates/${id}`, {
     method: 'PATCH',
     headers: {
@@ -47,6 +49,19 @@ export async function patchEstimate(token: string, id: string, patch: EstimatePa
     const text = await res.text().catch(() => '')
     throw new Error(text || `Patch failed (${res.status})`)
   }
+  return res.json().catch(() => ({ ok: true }))
+}
+
+/** Removes an estimate request for good (admin only) */
+export async function deleteEstimate(token: string, id: string): Promise<void> {
+  const res = await fetch(`${apiBase()}/api/admin/estimates/${id}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  if (!res.ok) {
+    const text = await res.text().catch(() => '')
+    throw new Error(text || `Delete failed (${res.status})`)
+  }
 }
 
 export type EstimatePayload = {
@@ -57,6 +72,9 @@ export type EstimatePayload = {
   project_type?: string
   message?: string
   source?: string
+  /** spam traps: the hidden field's value and how long the form was open */
+  website?: string
+  form_ms?: number
 }
 
 /** POST public lead to backend / Rust API (or Node dev-api). */

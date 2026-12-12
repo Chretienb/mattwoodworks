@@ -1,8 +1,9 @@
 // Shared pieces for the admin portal (dizko look: black page, dark grouped cards, coloured icon
 // tiles, Apple's system colours, one red main action per screen).
-import type { ReactNode } from 'react'
-import type { LeadStatus } from '../api/estimates'
-import { statusOf } from './lead'
+import type { CSSProperties, ReactNode } from 'react'
+import type { EstimateRow, LeadStatus } from '../api/estimates'
+import { I } from './icons'
+import { isLikelySpam, statusOf } from './lead'
 
 /* ── Building blocks ── */
 export function PageHead({ title, sub, action }: { title?: string; sub?: ReactNode; action?: ReactNode }) {
@@ -27,7 +28,7 @@ export function Avatar({ name, color, size = 36 }: { name: string; color: string
 
 export function Pill({ status }: { status?: LeadStatus | null }) {
   const m = statusOf(status)
-  return <span className="dz-pill" style={{ color: m.color, background: `${m.color}1f` }}><span className="dz-dot" style={{ background: m.color }} />{m.label}</span>
+  return <span className="dz-pill" style={{ color: m.color, background: `${m.color}1a` }}>{m.label}</span>
 }
 
 /** A coloured rounded-square icon, like iPhone Settings */
@@ -63,4 +64,53 @@ export function SaveBar({ msg, busy, disabled, label, onSave }: {
       </button>
     </div>
   )
+}
+
+/* ── Loading placeholders: soft shimmering shapes in the size of the real content ── */
+export function Sk({ w = '100%', h = 14, r = 6, style }: { w?: number | string; h?: number | string; r?: number; style?: CSSProperties }) {
+  return <span className="dz-sk" style={{ width: w, height: h, borderRadius: r, ...style }} aria-hidden="true" />
+}
+
+/** List rows: avatar, two lines, and a tag on the right */
+export function SkRows({ n = 5 }: { n?: number }) {
+  return (
+    <div className="dz-list" role="status" aria-label="Loading">
+      {Array.from({ length: n }, (_, i) => (
+        <div key={i} className="dz-row dz-row--sk">
+          <Sk w={40} h={40} r={20} />
+          <div className="dz-row-body" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <Sk w={`${55 - (i % 3) * 10}%`} h={13} />
+            <Sk w={`${35 - (i % 2) * 8}%`} h={11} />
+          </div>
+          <Sk w={64} h={22} r={4} />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** A card-shaped block for whole sections that are still loading */
+export function SkCards({ n = 3, h = 120 }: { n?: number; h?: number }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }} role="status" aria-label="Loading">
+      {Array.from({ length: n }, (_, i) => <Sk key={i} h={h} r={6} />)}
+    </div>
+  )
+}
+
+/** How a request came in, as one quiet icon: globe (website), phone (receptionist), shield (likely spam) */
+export function SourceIcon({ row, size = 38 }: { row: EstimateRow; size?: number }) {
+  const spam = isLikelySpam(row), voice = row.source === 'voice'
+  return (
+    <span className={`dz-src${spam ? ' is-spam' : voice ? ' is-voice' : ''}`} style={{ width: size, height: size, borderRadius: Math.round(size * 0.32) }}
+      title={spam ? 'Likely spam' : voice ? 'Came in by phone (receptionist)' : 'Came in from the website'}>
+      {spam ? I.shield : voice ? I.phone : I.globe}
+    </span>
+  )
+}
+
+/** Urgency of a next step as a small icon: ! overdue, clock today, calendar soon, soft clock waiting */
+export function StepIcon({ tone }: { tone: 'late' | 'today' | 'soon' | 'calm' }) {
+  const icon = tone === 'late' ? I.alertCircle : tone === 'soon' ? I.calendar : I.clock
+  return <span className={`dz-stepic is-${tone}`} aria-hidden="true">{icon}</span>
 }

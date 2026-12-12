@@ -51,7 +51,7 @@ impl DbClient {
 
     pub async fn fetch_estimates(&self, limit: u32) -> Result<Vec<Value>, String> {
         let url = format!(
-            "{}/rest/v1/estimate_requests?select=id,created_at,first_name,last_name,email,phone,project_type,message,source,status,notes,quote_amount,quote_sent_at,quote_accepted,follow_up_at,responded_at&order=created_at.desc&limit={}",
+            "{}/rest/v1/estimate_requests?select=*&order=created_at.desc&limit={}",
             self.url, limit
         );
         let res = self
@@ -220,6 +220,29 @@ impl DbClient {
             let status = res.status();
             let t = res.text().await.unwrap_or_default();
             return Err(format!("update estimate failed: {status} {t}"));
+        }
+        Ok(())
+    }
+
+    pub async fn delete_estimate(&self, id: &str) -> Result<(), String> {
+        let url = format!(
+            "{}/rest/v1/estimate_requests?id=eq.{}",
+            self.url,
+            urlencoding::encode(id)
+        );
+        let res = self
+            .client
+            .delete(&url)
+            .header("apikey", &self.service)
+            .header("authorization", format!("Bearer {}", self.service))
+            .header("prefer", "return=minimal")
+            .send()
+            .await
+            .map_err(|e| e.to_string())?;
+        if !res.status().is_success() {
+            let status = res.status();
+            let t = res.text().await.unwrap_or_default();
+            return Err(format!("delete estimate failed: {status} {t}"));
         }
         Ok(())
     }
@@ -472,7 +495,7 @@ impl Supabase {
 
     pub async fn fetch_estimates(&self, limit: u32) -> Result<Vec<Value>, String> {
         let url = format!(
-            "{}/rest/v1/estimate_requests?select=id,created_at,first_name,last_name,email,phone,project_type,message,source,status,notes,quote_amount,quote_sent_at,quote_accepted,follow_up_at,responded_at&order=created_at.desc&limit={}",
+            "{}/rest/v1/estimate_requests?select=*&order=created_at.desc&limit={}",
             self.url, limit
         );
         let res = self
@@ -534,6 +557,29 @@ impl Supabase {
             let status = res.status();
             let t = res.text().await.unwrap_or_default();
             return Err(format!("estimate update failed: {status} {t}"));
+        }
+        Ok(())
+    }
+
+    pub async fn delete_estimate_row(&self, id: &str) -> Result<(), String> {
+        let url = format!(
+            "{}/rest/v1/estimate_requests?id=eq.{}",
+            self.url,
+            urlencoding::encode(id)
+        );
+        let res = self
+            .client
+            .delete(&url)
+            .header("apikey", &self.service)
+            .header("authorization", format!("Bearer {}", self.service))
+            .header("prefer", "return=minimal")
+            .send()
+            .await
+            .map_err(|e| e.to_string())?;
+        if !res.status().is_success() {
+            let status = res.status();
+            let t = res.text().await.unwrap_or_default();
+            return Err(format!("estimate delete failed: {status} {t}"));
         }
         Ok(())
     }

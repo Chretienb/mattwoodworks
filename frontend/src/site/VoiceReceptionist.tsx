@@ -17,19 +17,23 @@ const WORDS: Record<Phase, string> = {
   error: '',
 }
 
-function Orb({ size, orbRef }: { size: 'sm' | 'lg'; orbRef?: React.Ref<HTMLDivElement> }) {
+function Orb({ size, orbRef }: { size: 'sm' | 'md' | 'lg'; orbRef?: React.Ref<HTMLDivElement> }) {
+  // The wrapper carries the glow (and the animation variables); the orb inside is clipped to a true circle
   return (
-    <div className={`vr-orb vr-orb--${size}`} ref={orbRef} aria-hidden="true">
-      <span className="vr-l vr-l1" />
-      <span className="vr-l vr-l2" />
-      <span className="vr-l vr-l3" />
-      <span className="vr-l vr-l4" />
-      <span className="vr-l vr-shine" />
+    <div className={`vr-orb-wrap vr-orb-wrap--${size}`} ref={orbRef} aria-hidden="true">
+      <div className={`vr-orb vr-orb--${size}`}>
+        <span className="vr-l vr-l1" />
+        <span className="vr-l vr-l2" />
+        <span className="vr-l vr-l3" />
+        <span className="vr-l vr-l4" />
+        <span className="vr-l vr-shine" />
+      </div>
     </div>
   )
 }
 
-export function VoiceReceptionist() {
+/** `feature`: the big "Talk to us" section on the home page; otherwise a pill button */
+export function VoiceReceptionist({ feature = false }: { feature?: boolean }) {
   const [open, setOpen] = useState(false)
   const [phase, setPhase] = useState<Phase>('idle')
   const [error, setError] = useState('')
@@ -112,8 +116,25 @@ export function VoiceReceptionist() {
 
   return (
     <>
-      {!open && (
-        <button type="button" className="vr-fab" onClick={() => void start()} aria-label="Talk to our virtual receptionist">
+      {feature ? (
+        <section className="vr-feature" aria-label="Talk to our virtual receptionist">
+          <button type="button" className="vr-feature-orb" onClick={() => void start()} aria-label="Start a call with our virtual receptionist">
+            <Orb size="md" />
+          </button>
+          <div className="vr-feature-text">
+            <p className="vr-feature-eyebrow">Open 24/7, schedule anytime.</p>
+            <h2 className="vr-feature-title">Tell us what you&rsquo;d like built.</h2>
+            <p className="vr-feature-sub">Day or night, tell our receptionist about your project and book a free consultation with Matt in a few minutes, right here in your browser.</p>
+            <button type="button" className="vr-feature-btn" onClick={() => void start()}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0" /><path d="M12 18v3" />
+              </svg>
+              <span>Talk to us</span>
+            </button>
+          </div>
+        </section>
+      ) : !open && (
+        <button type="button" className="vr-inline" onClick={() => void start()} aria-label="Talk to our virtual receptionist">
           <Orb size="sm" />
           <span>Talk to us</span>
         </button>

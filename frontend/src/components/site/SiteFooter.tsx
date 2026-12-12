@@ -1,3 +1,4 @@
+import { Link, useLocation } from 'react-router-dom'
 import { useSiteContent } from '../../context/SiteContentContext'
 
 const nav = [
@@ -6,7 +7,7 @@ const nav = [
   { label: 'Work', href: '#portfolio' },
   { label: 'Process', href: '#process' },
   { label: 'Partners', href: '#partners' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Free estimate', href: '/estimate' },
 ] as const
 
 export function SiteFooter() {
@@ -15,6 +16,8 @@ export function SiteFooter() {
   const f = content.footer
   const c = content.contact
   const copy = f.copyLine.replace('{year}', String(year))
+  const onHome = useLocation().pathname === '/'
+  const to = (href: string) => (href.startsWith('#') && !onHome ? `/${href}` : href)
 
   return (
     <footer className="nt-footer">
@@ -26,7 +29,7 @@ export function SiteFooter() {
           <div>
             <p className="nt-footer-label">Info</p>
             <nav className="nt-footer-links" aria-label="Footer">
-              {nav.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
+              {nav.map((n) => n.href.startsWith('/') ? <Link key={n.href} to={n.href}>{n.label}</Link> : <a key={n.href} href={to(n.href)}>{n.label}</a>)}
             </nav>
           </div>
           <div />
@@ -39,10 +42,10 @@ export function SiteFooter() {
             <div className="nt-footer-contact">
               <a href={`mailto:${c.email}`}>{c.email}</a>
               <span>{c.studio}</span>
-              <a href="#contact">Begin a commission</a>
+              <Link to="/estimate">Free estimate</Link>
             </div>
           </div>
-          <a href="#contact" className="nt-oval"><span>Fill out the brief</span></a>
+          <Link to="/estimate" className="nt-oval"><span>Fill out the brief</span></Link>
         </div>
 
         <div className="nt-footer-bottom">
@@ -57,7 +60,7 @@ export function SiteFooter() {
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20" /></svg>
             </a>
           </div>
-          <span>{copy}</span>
+          <span>{copy} · <Link to="/privacy">Privacy</Link></span>
         </div>
       </div>
     </footer>

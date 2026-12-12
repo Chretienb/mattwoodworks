@@ -163,6 +163,13 @@ struct EstimateBody {
     message: Option<String>,
     #[serde(default = "default_source")]
     source: String,
+    /// Spam traps from the website form; checked here, never saved.
+    /// `website`: a hidden field people never see, so only bots fill it.
+    #[serde(default, skip_serializing)]
+    website: Option<String>,
+    /// How long the form was open before sending, in ms. People take seconds; bots take none.
+    #[serde(default, skip_serializing)]
+    form_ms: Option<u64>,
 }
 
 fn default_source() -> String {
@@ -521,27 +528,82 @@ async fn patch_estimate(
 
     // Strip any fields that should not be user-controlled.
     let mut patch = serde_json::Map::new();
-    for key in ["status","notes","quote_amount","quote_sent_at","quote_accepted","follow_up_at","responded_at"] {
+    for key in ["status","notes","quote_amount","quote_sent_at","quote_accepted","follow_up_at","responded_at","quote_items"] {
         if let Some(v) = body.get(key) {
             patch.insert(key.to_string(), v.clone());
         }
     }
     let patch = Value::Object(patch);
 
+    // The quote builder's line items live in a `quote_items` column. If the database doesn't have it yet,
+    // save everything else and say so, instead of failing the whole save.
+    let without_items = || {
+        let mut p = patch.clone();
+        if let Some(o) = p.as_object_mut() { o.remove("quote_items"); }
+        p
+    };
+    let missing_column = |e: &str| e.contains("quote_items");
+
     if let Some(ref db) = state.db {
-        db.update_estimate(&id, &patch)
-            .await
-            .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e))?;
+        if let Err(e) = db.update_estimate(&id, &patch).await {
+            if !missing_column(&e) { return Err((StatusCode::INTERNAL_SERVER_ERROR, e)); }
+            db.update_estimate(&id, &without_items()).await.map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e))?;
+            return Ok(Json(serde_json::json!({"ok": true, "quote_items_saved": false})));
+        }
         return Ok(Json(serde_json::json!({"ok": true})));
     }
     if let Some(ref sb) = state.sb {
-        sb.update_estimate_row(&id, &patch)
-            .await
-            .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e))?;
+        if let Err(e) = sb.update_estimate_row(&id, &patch).await {
+            if !missing_column(&e) { return Err((StatusCode::INTERNAL_SERVER_ERROR, e)); }
+            sb.update_estimate_row(&id, &without_items()).await.map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e))?;
+            return Ok(Json(serde_json::json!({"ok": true, "quote_items_saved": false})));
+        }
         return Ok(Json(serde_json::json!({"ok": true})));
     }
 
-    Err((StatusCode::SERVICE_UNAVAILABLE, "No database configured".into()))
+    // Local mode: rewrite the matching line in the estimates file
+    rewrite_local_estimates(&state, |row| {
+        if row.get("id").and_then(|v| v.as_str()) == Some(id.as_str()) {
+            if let (Some(obj), Some(p)) = (row.as_object_mut(), patch.as_object()) {
+                for (k, v) in p { obj.insert(k.clone(), v.clone()); }
+            }
+        }
+        true
+    })?;
+    Ok(Json(serde_json::json!({"ok": true})))
+}
+
+/// Rewrites the local estimates file (no database): `keep` may edit a row, and returns false to drop it
+fn rewrite_local_estimates(state: &AppState, mut keep: impl FnMut(&mut Value) -> bool) -> Result<(), (StatusCode, String)> {
+    let raw = fs::read_to_string(&state.estimates_file).unwrap_or_default();
+    let mut out = String::new();
+    for line in raw.lines().filter(|l| !l.trim().is_empty()) {
+        let mut row: Value = match serde_json::from_str(line) { Ok(v) => v, Err(_) => { out.push_str(line); out.push('\n'); continue } };
+        if keep(&mut row) {
+            out.push_str(&serde_json::to_string(&row).map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?);
+            out.push('\n');
+        }
+    }
+    fs::write(&state.estimates_file, out).map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))
+}
+
+/// DELETE /api/admin/estimates/:id: removes an estimate request for good
+async fn delete_estimate(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    axum::extract::Path(id): axum::extract::Path<String>,
+) -> Result<Json<Value>, (StatusCode, String)> {
+    require_admin_session(&state, &headers).await?;
+    if let Some(ref db) = state.db {
+        db.delete_estimate(&id).await.map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e))?;
+        return Ok(Json(serde_json::json!({"ok": true})));
+    }
+    if let Some(ref sb) = state.sb {
+        sb.delete_estimate_row(&id).await.map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e))?;
+        return Ok(Json(serde_json::json!({"ok": true})));
+    }
+    rewrite_local_estimates(&state, |row| row.get("id").and_then(|v| v.as_str()) != Some(id.as_str()))?;
+    Ok(Json(serde_json::json!({"ok": true})))
 }
 
 async fn post_estimate(
@@ -555,6 +617,16 @@ async fn post_estimate(
     }
     if body.message.as_ref().map(|m| m.len()).unwrap_or(0) > 20_000 {
         return Err((StatusCode::BAD_REQUEST, "Message too long.".into()));
+    }
+
+    // Spam: answer "OK" so bots move on, but save nothing. The receptionist (voice) skips these checks.
+    if body.source != "voice" {
+        let trap_filled = body.website.as_deref().map(|w| !w.trim().is_empty()).unwrap_or(false);
+        let too_fast = body.form_ms.map(|ms| ms < 3_000).unwrap_or(true);
+        if trap_filled || too_fast {
+            eprintln!("estimate request dropped as spam (trap={trap_filled}, fast={too_fast})");
+            return Ok(StatusCode::CREATED);
+        }
     }
 
     // Save the estimate — Supabase (db or full sb) wins, else local jsonl.
@@ -581,7 +653,14 @@ async fn post_estimate(
                 (StatusCode::INTERNAL_SERVER_ERROR, e.to_string())
             })?;
         }
-        let line = serde_json::to_string(&body).map_err(|e| {
+        // Local mode: give the row an id and a date, so the admin can open, update and delete it
+        let mut row = serde_json::to_value(&body).map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        if let Some(obj) = row.as_object_mut() {
+            obj.insert("id".into(), Value::String(uuid::Uuid::new_v4().to_string()));
+            obj.insert("created_at".into(), Value::String(now_iso8601()));
+            obj.insert("status".into(), Value::String("new".into()));
+        }
+        let line = serde_json::to_string(&row).map_err(|e| {
             (StatusCode::INTERNAL_SERVER_ERROR, e.to_string())
         })?;
         use std::io::Write;
@@ -667,7 +746,7 @@ async fn main() {
         .route("/api/admin/site-content", put(put_site_content))
         .route("/api/admin/upload-image", post(upload_image))
         .route("/api/admin/estimates", get(admin_estimates))
-        .route("/api/admin/estimates/:id", patch(patch_estimate))
+        .route("/api/admin/estimates/:id", patch(patch_estimate).delete(delete_estimate))
         .route("/api/estimate-requests", post(post_estimate))
         .route("/api/voice/web-call", post(voice::create_web_call))
         // CORS outermost so failed upstream responses still get Access-Control-* headers.
@@ -708,4 +787,21 @@ async fn main() {
     }
 
     axum::serve(listener, app).await.unwrap();
+}
+
+/// Current UTC time as an ISO-8601 string (no extra date library needed)
+fn now_iso8601() -> String {
+    let secs = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_secs() as i64;
+    let (days, rem) = (secs.div_euclid(86_400), secs.rem_euclid(86_400));
+    // civil-from-days (Howard Hinnant)
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = yoe + era * 400 + if m <= 2 { 1 } else { 0 };
+    format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", rem / 3600, (rem % 3600) / 60, rem % 60)
 }

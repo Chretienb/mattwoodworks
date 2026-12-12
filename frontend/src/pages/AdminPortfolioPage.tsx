@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import { useSiteContent } from '../context/SiteContentContext'
 import { readFileAsBase64 } from '../lib/fileBase64'
 import type { PortfolioItem } from '../types/siteContent'
-import { PageHead, SaveBar } from '../admin/ui'
+import { PageHead, SaveBar, Sk } from '../admin/ui'
 import { I } from '../admin/icons'
 
 export function AdminPortfolioPage() {
@@ -63,11 +63,19 @@ export function AdminPortfolioPage() {
     } finally { setSaving(false) }
   }
 
-  if (loading && items.length === 0) return <p className="dz-loading">Loading portfolio…</p>
+  if (loading && items.length === 0) {
+    return (
+      <div className="dz-port" role="status" aria-label="Loading portfolio">
+        {Array.from({ length: 6 }, (_, i) => (
+          <div key={i} className="dz-port-card"><Sk h={220} r={0} /><div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}><Sk w="60%" h={12} /><Sk h={38} /></div></div>
+        ))}
+      </div>
+    )
+  }
 
   return (
     <>
-      <PageHead sub="The first 3 photos are the large cards on the home page. The rest sit on the scrolling shelf. Every photo can have a caption." />
+      <PageHead sub={`${items.length} photos · the first 3 are the large cards on the home page, the rest sit on the shelf.`} action={<button type="button" className="dz-btn dz-btn--main" onClick={addRow}>{I.plus} Add photo</button>} />
 
       <div className="dz-port">
         {items.map((row, i) => (
@@ -75,6 +83,11 @@ export function AdminPortfolioPage() {
             <div className="dz-img-box">
               {row.src ? <img src={row.src} alt={row.alt} /> : <div className="dz-img-empty">{I.photo}</div>}
               <span className="dz-port-badge">{i + 1} · {i < 3 ? 'Large card' : 'Shelf'}</span>
+              <div className="dz-port-tools">
+              <button type="button" className="dz-iconbtn" onClick={() => move(i, -1)} disabled={i === 0} title="Move earlier" aria-label="Move earlier">{I.up}</button>
+              <button type="button" className="dz-iconbtn" onClick={() => move(i, 1)} disabled={i === items.length - 1} title="Move later" aria-label="Move later">{I.down}</button>
+              <button type="button" className="dz-iconbtn dz-iconbtn--danger" onClick={() => removeRow(i)} title="Remove" aria-label="Remove photo">{I.trash}</button>
+            </div>
               <label className="dz-img-replace">
                 {uploading === i ? 'Uploading…' : <>{I.upload} {row.src ? 'Replace' : 'Upload'}</>}
                 <input
@@ -89,11 +102,6 @@ export function AdminPortfolioPage() {
               </label>
             </div>
 
-            <div className="dz-port-tools">
-              <button type="button" className="dz-iconbtn" onClick={() => move(i, -1)} disabled={i === 0} title="Move earlier" aria-label="Move earlier">{I.up}</button>
-              <button type="button" className="dz-iconbtn" onClick={() => move(i, 1)} disabled={i === items.length - 1} title="Move later" aria-label="Move later">{I.down}</button>
-              <button type="button" className="dz-iconbtn dz-iconbtn--danger" onClick={() => removeRow(i)} title="Remove" aria-label="Remove photo">{I.trash}</button>
-            </div>
 
             <div className="dz-port-fields">
               <label className="dz-field">

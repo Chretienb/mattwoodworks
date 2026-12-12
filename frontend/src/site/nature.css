@@ -365,3 +365,216 @@ textarea.nt-in { height: 130px; padding: 14px 18px; resize: vertical; }
 /* Mood board: a shorter, letterbox banner */
 .nt-banner { height: clamp(240px, 26vw, 380px); }
 .nt-banner > img { object-position: center 40%; }
+
+/* Headlines in Libre Caslon (one weight, no italic flourish) */
+.nt { --serif: 'Libre Caslon Display', 'Times New Roman', serif; }
+.nt-h1, .nt-h2, .nt-statement, .nt-quote p, .nt-feature--cta h3, .nt-form-card h3, .nt-sent h3, .nt-step h3,
+.nt-partner h3, .nt-partner-names li, .nt-room-label {
+  font-weight: 400; font-synthesis: none;
+}
+.nt-h1 { letter-spacing: -0.02em; line-height: 1.02; }
+.nt-h1 em, .nt-h2 em { font-style: normal; font-weight: 400; color: inherit; }
+.nt-quote p, .nt-room-label { font-style: normal; }
+.nt-statement { line-height: 1.25; }
+
+/* ══ Phones (last in the file so nothing above can override it) ══ */
+@media (max-width: 760px) {
+  .nt { --pad: 20px; }
+  /* header: logo + one compact action */
+  .nt-nav { height: 64px; }
+  .nt-logo span { font-size: 13px; }
+  .nt-nav-end .nt-pill { height: 36px; padding: 0 14px; font-size: 12px; }
+  /* hero: stacked, headline first, photos side by side */
+  .nt-hero { padding-top: 22px; }
+  .nt-hero .nt-wrap { display: block; height: auto; min-height: 0; max-height: none; }
+  .nt-hero-top { grid-template-columns: 1fr; gap: 16px; margin-bottom: 22px; }
+  .nt-h1 { font-size: clamp(42px, 12.5vw, 56px); line-height: 1.02; }
+  .nt-h1 span { white-space: normal; }
+  .nt-hero-side { max-width: none; justify-self: start; padding-top: 0; }
+  .nt-hero-side .nt-eyebrow { font-size: 10px; letter-spacing: 0.1em; }
+  .nt-hero-side p:not(.nt-eyebrow) { font-size: 15px; }
+  .nt-hero-imgs { grid-template-columns: 1.5fr 1fr; gap: 6px; height: 300px; }
+  .nt-hero-imgs figure, .nt-hero-imgs figure:last-child { aspect-ratio: auto; }
+  .nt-hero-tag { left: 10px; bottom: 10px; font-size: 11px; padding: 5px 11px; }
+  /* sections: tighter rhythm, smaller headlines */
+  .nt-section { padding: 72px 0; }
+  .nt-head { flex-direction: column; align-items: flex-start; gap: 12px; margin-bottom: 28px; }
+  .nt-h2 { font-size: 34px; }
+  .nt-statement { font-size: 25px; line-height: 1.3; }
+  .nt-lead { max-width: none; }
+  .nt-about { grid-template-columns: 1fr; gap: 26px; margin-top: 32px; }
+  .nt-about-text { max-width: none; order: 2; }
+  .nt-about-img { order: 1; aspect-ratio: 4 / 3; }
+  .nt-rooms { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .nt-room:first-child { grid-column: 1 / -1; aspect-ratio: 4 / 3; }
+  .nt-room-label { font-size: 18px; }
+  .nt-features { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .nt-feature { min-height: 0; padding: 20px 16px; }
+  .nt-feature h3 { margin-top: 18px; font-size: 14px; }
+  .nt-feature p { font-size: 12px; }
+  .nt-feature--cta { grid-column: 1 / -1; }
+  .nt-shelf .nt-product { flex-basis: 62vw; }
+  .nt-shelf .nt-product:nth-child(odd) { margin-top: 26px; }
+  .nt-banner { height: 220px; width: calc(100% - 40px); }
+  .nt-partners { grid-template-columns: 1fr; }
+  .nt-partner, .nt-partner + .nt-partner { padding: 22px 0; border-left: 0; border-top: 1px solid var(--line); }
+  .nt-partner h3 { margin-top: 12px; font-size: 22px; }
+  .nt-quote p { font-size: 24px; }
+  .nt-steps { grid-template-columns: 1fr 1fr; }
+  .nt-step { padding: 20px 14px 22px 0; }
+  .nt-step h3 { margin-top: 18px; font-size: 20px; }
+  .nt-contact { grid-template-columns: 1fr; gap: 36px; }
+  .nt-detail { grid-template-columns: 100px 1fr; font-size: 13px; }
+  .nt-two { grid-template-columns: 1fr; }
+  .nt-footer-top, .nt-footer-mid { grid-template-columns: 1fr; gap: 26px; }
+  .nt-footer-top > div:empty, .nt-footer-mid > div:empty { display: none; }
+  .nt-oval { width: 160px; height: 88px; }
+}
+@media (max-width: 760px) {
+  /* the curved first card reads as a squashed oval on a phone: a soft rounded card instead */
+  .nt-room:first-child { border-radius: 120px 18px 18px 18px; }
+}
+
+/* ══ Headlines in General Sans: clean, modern, architectural ══ */
+.nt { --serif: 'General Sans', 'Poppins', -apple-system, sans-serif; }
+.nt-h1, .nt-h2, .nt-statement, .nt-quote p, .nt-feature--cta h3, .nt-form-card h3, .nt-sent h3, .nt-step h3,
+.nt-partner h3, .nt-partner-names li, .nt-room-label {
+  font-family: var(--serif); font-weight: 400; font-style: normal; font-synthesis: none;
+}
+.nt-h1 { letter-spacing: -0.045em; line-height: 0.98; }
+.nt-h2 { letter-spacing: -0.035em; line-height: 1.04; }
+.nt-statement, .nt-quote p { letter-spacing: -0.025em; line-height: 1.24; }
+.nt-step h3, .nt-partner h3, .nt-room-label, .nt-feature--cta h3, .nt-form-card h3 { letter-spacing: -0.02em; }
+/* Phones: give the first screen room to breathe */
+@media (max-width: 760px) {
+  .nt-nav { height: 68px; }
+  .nt-nav-end .nt-pill { height: 34px; padding: 0 14px; font-size: 11.5px; }
+  .nt-hero { padding-top: 44px; }
+  .nt-hero-top { gap: 26px; margin-bottom: 40px; }
+  .nt-h1 { font-size: clamp(40px, 11.5vw, 52px); }
+  .nt-hero-side .nt-eyebrow { margin-bottom: 14px; }
+  .nt-hero-side p:not(.nt-eyebrow) { font-size: 15px; line-height: 1.7; color: var(--ink-2); }
+  .nt-hero-imgs { height: 340px; gap: 8px; }
+  .vr-feature { margin-top: 28px; }
+}
+
+/* Free estimate page */
+.nt-estimate-head { padding: clamp(48px, 8vw, 110px) 0 clamp(28px, 4vw, 48px); }
+.nt-estimate-head .nt-eyebrow { display: block; }
+.nt-contact-cta { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; align-self: center; }
+
+/* ══ Breathing room everywhere (matches the hero) ══ */
+.nt-section { padding: clamp(110px, 13vw, 190px) 0; }
+.nt-head { margin-bottom: clamp(48px, 6vw, 80px); gap: 40px; }
+.nt-head .nt-eyebrow { margin-bottom: 20px; }
+.nt-lead { line-height: 1.7; }
+.nt-statement { margin-top: 26px; }
+.nt-about { margin-top: clamp(56px, 7vw, 96px); gap: clamp(36px, 6vw, 90px); }
+.nt-about-text { gap: 18px; }
+.nt-about-text p { line-height: 1.75; }
+.nt-about-stats { margin-top: 14px; padding-top: 24px; gap: 34px; }
+.nt-rooms, .nt-features { gap: 14px; }
+.nt-feature { padding: 32px 28px; gap: 12px; }
+.nt-feature p { line-height: 1.65; }
+.nt-shelf { gap: 18px; }
+.nt-product figure { margin-bottom: 16px; }
+.nt-partner { padding-top: 34px; padding-bottom: 38px; }
+.nt-partner h3 { margin: 40px 0 12px; }
+.nt-partner p { line-height: 1.65; }
+.nt-steps { gap: 18px; }
+.nt-step { padding: 34px 26px 36px 0; }
+.nt-step h3 { margin: 40px 0 12px; }
+.nt-step p { line-height: 1.65; }
+.nt-quote cite { margin-top: 38px; }
+.nt-details { margin-top: 48px; }
+.nt-detail { padding: 18px 0; }
+.nt-contact { gap: clamp(40px, 7vw, 110px); }
+.nt-form { gap: 14px; }
+.nt-form-card > p { margin: 8px 0 30px; }
+.nt-footer { margin-top: clamp(60px, 8vw, 110px); }
+
+@media (max-width: 760px) {
+  .nt-section { padding: 96px 0; }
+  .nt-head { margin-bottom: 36px; gap: 16px; }
+  .nt-head .nt-eyebrow { margin-bottom: 14px; }
+  .nt-statement { margin-top: 18px; line-height: 1.35; }
+  .nt-about { margin-top: 40px; gap: 32px; }
+  .nt-about-text { gap: 16px; }
+  .nt-rooms, .nt-features { gap: 10px; }
+  .nt-feature { padding: 24px 18px; }
+  .nt-feature h3 { margin-top: 22px; }
+  .nt-shelf { gap: 14px; }
+  .nt-partner, .nt-partner + .nt-partner { padding: 28px 0; }
+  .nt-partner h3 { margin-top: 16px; }
+  .nt-steps { gap: 10px; }
+  .nt-step { padding: 26px 14px 28px 0; }
+  .nt-step h3 { margin-top: 22px; }
+  .nt-quote cite { margin-top: 28px; }
+  .nt-details { margin-top: 32px; }
+  .nt-contact { gap: 48px; }
+  .nt-contact-cta { gap: 20px; }
+  .nt-estimate-head { padding: 52px 0 32px; }
+  .vr-feature { padding: 44px 24px 48px; gap: 28px; }
+}
+@media (max-width: 760px) {
+  /* services: one roomy card per row, icon beside the title */
+  .nt-features { grid-template-columns: 1fr; gap: 10px; }
+  .nt-feature { display: grid; grid-template-columns: 44px 1fr; column-gap: 16px; row-gap: 6px; padding: 24px 20px; }
+  .nt-feature svg { grid-row: 1 / span 2; width: 36px; height: 36px; margin: 2px 0 0; }
+  .nt-feature h3 { margin: 0; font-size: 15px; }
+  .nt-feature p { font-size: 13px; }
+  .nt-feature--cta { display: flex; gap: 20px; padding: 28px 22px; }
+}
+/* Book a free video consultation */
+.nt-book { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-top: 30px; }
+.nt-book .nt-pill { gap: 10px; }
+.nt-book-note { font-size: 13px; color: var(--ink-3); }
+@media (max-width: 760px) { .nt-book { flex-direction: column; align-items: flex-start; margin-top: 24px; } }
+
+/* Privacy policy */
+.nt-form-note { margin: 2px 0 0; font-size: 12px; color: var(--ink-3); }
+.nt-form-note a, .nt-footer-bottom a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.nt-policy-date { margin-top: 18px; font-size: 13px; color: var(--ink-3); }
+.nt-policy-wrap { padding-top: 0; }
+.nt-policy { max-width: 680px; }
+.nt-policy h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(22px, 2.4vw, 28px); letter-spacing: -0.01em; margin: 56px 0 14px; padding-top: 28px; border-top: 1px solid rgba(28, 25, 22, 0.1); }
+.nt-policy h2:first-child { margin-top: 0; }
+.nt-policy h3 { font-size: 15px; font-weight: 600; margin: 24px 0 6px; }
+.nt-policy p, .nt-policy li { font-size: 16px; line-height: 1.75; color: var(--ink-2, #4a443d); }
+.nt-policy ul { margin: 12px 0; padding-left: 20px; display: grid; gap: 8px; }
+.nt-policy a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.nt-policy-back { margin-top: 56px; }
+@media (max-width: 760px) {
+  .nt-policy h2 { margin-top: 40px; padding-top: 22px; }
+  .nt-policy p, .nt-policy li { font-size: 15px; }
+}
+
+/* Account: text link on desktop, a round icon on phones */
+.nt-nav-end .nt-account svg { display: none; }
+@media (max-width: 900px) {
+  .nt .nt-nav-end { display: flex; align-items: center; gap: 10px; }
+  .nt .nt-nav-end .nt-account {
+    display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%;
+    border: 1px solid rgba(28, 25, 22, 0.14); background: #fffdfa; color: var(--ink);
+  }
+  .nt .nt-nav-end .nt-account svg { display: block; }
+  .nt .nt-nav-end .nt-account span { display: none; }
+}
+@media (max-width: 760px) {
+  .nt .nt-nav-end .nt-pill { padding: 11px 16px; font-size: 14px; }
+  .nt .nt-nav-end .nt-account { width: 40px; height: 40px; }
+  .nt .nt-logo span { font-size: 15px; white-space: nowrap; }
+}
+@media (max-width: 380px) { .nt .nt-logo span { display: none; } }
+
+/* Free estimate lives under the hero text; on phones it leaves the header */
+.nt .nt-hero-cta { margin-top: 28px; }
+@media (max-width: 760px) {
+  .nt .nt-nav-end .nt-pill { display: none; }
+  .nt .nt-hero-cta .nt-pill { width: auto; padding: 11px 20px; font-size: 14px; }
+}
+
+/* Hero title sits a little higher */
+.nt .nt-hero { padding-top: clamp(16px, 3vh, 40px); }
+@media (max-width: 760px) { .nt .nt-hero { padding-top: 20px; } }
+.nt-trap { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }

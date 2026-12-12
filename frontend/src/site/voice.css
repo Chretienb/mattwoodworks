@@ -82,7 +82,7 @@
 }
 @keyframes vr-in { from { opacity: 0; } }
 .vr-center { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-.vr-name { margin: 26px 0 0; font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 500; letter-spacing: 0.01em; }
+.vr-name { margin: 26px 0 0; font-family: 'Libre Caslon Display', serif; font-weight: 400; font-size: 26px; font-weight: 500; letter-spacing: 0.01em; }
 .vr-status { margin: 0; min-height: 22px; font-size: 14px; color: rgba(255, 255, 255, 0.62); letter-spacing: 0.04em; }
 .vr-connecting .vr-orb { animation: vr-breathe 1.6s ease-in-out infinite; }
 @keyframes vr-breathe { 50% { opacity: 0.6; transform: scale(0.96); } }
@@ -119,4 +119,220 @@
     radial-gradient(62% 16% at 50% 24%, rgba(250, 150, 160, 0.9), transparent 72%),
     radial-gradient(58% 18% at 54% 82%, rgba(255, 180, 80, 0.95), transparent 72%),
     radial-gradient(18% 40% at 86% 50%, rgba(240, 235, 110, 0.8), transparent 72%);
+}
+
+/* In the hero, under the intro text */
+.vr-inline {
+  display: inline-flex; align-items: center; gap: 10px; margin-top: 20px; height: 46px; padding: 0 20px 0 9px;
+  border: 1px solid #1c1916; border-radius: 999px; background: transparent; color: #1c1916; cursor: pointer;
+  font: 500 14px/1 'Poppins', -apple-system, sans-serif; transition: background 0.2s, color 0.2s;
+}
+.vr-inline:hover { background: #1c1916; color: #fff; }
+.vr-inline .vr-orb--sm { width: 28px; height: 28px; }
+
+/* ── Light, frosted call screen: the page stays visible behind it, softly blurred ── */
+.vr-stage {
+  background: rgba(247, 244, 239, 0.55);
+  -webkit-backdrop-filter: blur(28px) saturate(1.4);
+  backdrop-filter: blur(28px) saturate(1.4);
+  color: #1c1916;
+  animation: vr-fade 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes vr-fade { from { opacity: 0; -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); } }
+.vr-center { animation: vr-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+@keyframes vr-rise { from { opacity: 0; transform: translateY(18px) scale(0.96); } }
+/* the orb floats: soft coloured glow under it instead of a dark halo */
+.vr-orb--lg {
+  width: min(48vmin, 380px);
+  box-shadow:
+    0 30px 80px calc(-10px + var(--lvl) * 20px) rgba(140, 110, 220, calc(0.35 + var(--lvl) * 0.3)),
+    0 10px 30px rgba(28, 25, 22, 0.12),
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.6),
+    inset 0 0 40px rgba(0, 0, 0, 0.25);
+}
+.vr-name { color: #1c1916; }
+.vr-status { color: rgba(28, 25, 22, 0.55); }
+/* glass pill buttons */
+.vr-btn {
+  height: 50px; padding: 0 26px; border: 1px solid rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.55); color: #1c1916;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: 0 6px 20px rgba(28, 25, 22, 0.08);
+}
+.vr-btn:hover { background: rgba(255, 255, 255, 0.85); }
+.vr-btn.is-on { background: #1c1916; color: #fff; border-color: #1c1916; }
+.vr-btn--end { background: #e5484d; border-color: #e5484d; color: #fff; box-shadow: 0 8px 24px rgba(229, 72, 77, 0.3); }
+.vr-btn--end:hover { background: #cf3d42; }
+.vr-btn--go { background: #1c1916; border-color: #1c1916; color: #fff; }
+.vr-btn--go:hover { background: #3a332d; }
+.vr-close { background: rgba(255, 255, 255, 0.6); color: #1c1916; box-shadow: 0 4px 14px rgba(28, 25, 22, 0.08); }
+.vr-close:hover { background: #fff; }
+.vr-note { color: rgba(28, 25, 22, 0.45); }
+.vr-ended .vr-orb, .vr-error .vr-orb { filter: grayscale(0.4) brightness(0.95) opacity(0.85); }
+
+/* Talk to us: confident, not an afterthought */
+.vr-inline {
+  height: 60px; margin-top: 26px; padding: 0 28px 0 10px; gap: 14px;
+  border: 0; background: #1c1916; color: #fff;
+  font-size: 16px; font-weight: 500; letter-spacing: 0.01em;
+  box-shadow: 0 14px 34px rgba(28, 25, 22, 0.22), 0 0 0 0 rgba(150, 120, 230, 0.35);
+  transition: transform 0.2s, box-shadow 0.3s, background 0.2s;
+}
+.vr-inline:hover { background: #2a2521; color: #fff; transform: translateY(-2px); box-shadow: 0 18px 40px rgba(28, 25, 22, 0.28), 0 0 0 6px rgba(150, 120, 230, 0.18); }
+.vr-inline .vr-orb--sm { width: 40px; height: 40px; box-shadow: 0 0 18px rgba(170, 140, 255, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.5); }
+
+/* ── Talk to us, featured on the second screen ── */
+.vr-feature {
+  position: relative; overflow: hidden; display: grid; grid-template-columns: auto 1fr; align-items: center;
+  gap: clamp(32px, 6vw, 96px); padding: clamp(40px, 6vw, 90px) clamp(28px, 6vw, 96px);
+  background: radial-gradient(70% 120% at 18% 50%, #efe7ff 0%, #f3eee8 45%, #efeae2 100%);
+  border-radius: 28px;
+}
+.vr-feature-orb { border: 0; padding: 0; background: none; cursor: pointer; border-radius: 50%; transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.vr-feature-orb:hover { transform: scale(1.04); }
+.vr-orb--md {
+  width: clamp(180px, 24vw, 300px); aspect-ratio: 1;
+  animation: vr-spin 14s linear infinite;
+  box-shadow: 0 30px 80px -20px rgba(140, 110, 220, 0.55), 0 10px 30px rgba(28, 25, 22, 0.12), inset 0 0 0 1.5px rgba(255, 255, 255, 0.6), inset 0 0 40px rgba(0, 0, 0, 0.25);
+}
+.vr-orb--md .vr-l4 { animation: vr-arc 9s linear infinite; }
+@keyframes vr-arc { to { --a2: -360deg; } }
+.vr-feature-eyebrow { margin: 0 0 14px; font: 500 11px/1 'Poppins', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: #8a5a33; }
+.vr-feature-title { margin: 0; font-family: 'Libre Caslon Display', serif; font-weight: 400; font-size: clamp(38px, 5vw, 68px); line-height: 1.04; letter-spacing: -0.02em; color: #1c1916; }
+.vr-feature-sub { margin: 18px 0 0; max-width: 460px; font: 400 15px/1.6 'Poppins', sans-serif; color: #5d564f; }
+.vr-feature-btn {
+  display: inline-flex; align-items: center; gap: 16px; margin-top: 30px; height: 72px; padding: 0 36px 0 12px;
+  border: 0; border-radius: 999px; background: #1c1916; color: #fff; cursor: pointer;
+  font: 500 19px/1 'Poppins', sans-serif; letter-spacing: 0.01em;
+  box-shadow: 0 18px 40px rgba(28, 25, 22, 0.25); transition: transform 0.2s, box-shadow 0.3s, background 0.2s;
+}
+.vr-feature-btn:hover { background: #2a2521; transform: translateY(-2px); box-shadow: 0 22px 48px rgba(28, 25, 22, 0.3), 0 0 0 8px rgba(150, 120, 230, 0.16); }
+.vr-feature-btn .vr-orb--sm { width: 50px; height: 50px; box-shadow: 0 0 20px rgba(170, 140, 255, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.5); }
+@media (max-width: 760px) {
+  .vr-feature { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .vr-feature-sub { margin-left: auto; margin-right: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .vr-orb--md, .vr-orb--md .vr-l4 { animation: none; } }
+/* a small "live" dot next to Open 24/7 */
+.vr-feature-eyebrow { display: inline-flex; align-items: center; gap: 10px; }
+.vr-live { width: 8px; height: 8px; border-radius: 50%; background: #34c759; box-shadow: 0 0 0 0 rgba(52, 199, 89, 0.5); animation: vr-live 2s ease-out infinite; }
+@keyframes vr-live { 70% { box-shadow: 0 0 0 9px rgba(52, 199, 89, 0); } 100% { box-shadow: 0 0 0 0 rgba(52, 199, 89, 0); } }
+@media (prefers-reduced-motion: reduce) { .vr-live { animation: none; } }
+
+/* ── Polish pass on the Talk to us section ── */
+.vr-feature {
+  gap: clamp(32px, 5vw, 80px);
+  padding: clamp(44px, 5.5vw, 84px) clamp(32px, 6vw, 96px);
+  background: linear-gradient(120deg, #f1ecf9 0%, #f4efe9 42%, #f1ece4 100%);
+  border: 1px solid rgba(28, 25, 22, 0.06);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset;
+}
+.vr-feature-text { max-width: 620px; }
+/* eyebrow: a clean dot, the pulse ring only while it animates */
+.vr-feature-eyebrow { margin-bottom: 20px; gap: 9px; }
+.vr-live { width: 7px; height: 7px; background: #30b257; box-shadow: none; position: relative; }
+.vr-live::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #30b257; animation: vr-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite; }
+@keyframes vr-ping { 0% { transform: scale(1); opacity: 0.55; } 80%, 100% { transform: scale(2.6); opacity: 0; } }
+.vr-live { animation: none; }
+/* headline and paragraph breathe */
+.vr-feature-title { font-size: clamp(36px, 4.4vw, 60px); line-height: 1.08; }
+.vr-feature-sub { margin-top: 22px; font-size: 16px; line-height: 1.65; max-width: 500px; }
+/* a lighter, airier orb: violet glass, colour around the edge, a fine light arc */
+.vr-orb--md {
+  width: clamp(170px, 20vw, 270px);
+  background: radial-gradient(circle at 44% 42%, #6b58b8 0%, #5a48a6 38%, #7d69c4 70%, #a593de 100%);
+  box-shadow: 0 34px 70px -24px rgba(120, 95, 210, 0.5), 0 8px 24px rgba(28, 25, 22, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.7), inset 0 -18px 40px rgba(60, 40, 120, 0.25);
+}
+.vr-orb--md .vr-l2 { opacity: 0.45; }
+.vr-orb--md .vr-l4 { opacity: 0.4; border-width: 2px; }
+/* the button: confident but in proportion */
+.vr-feature-btn { height: 60px; margin-top: 32px; padding: 0 30px 0 9px; gap: 14px; font-size: 17px; }
+.vr-feature-btn .vr-orb--sm { width: 42px; height: 42px; box-shadow: 0 0 14px rgba(170, 140, 255, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.55); }
+/* one orb only: the button gets a microphone */
+.vr-feature-btn { padding: 0 32px 0 26px; gap: 12px; }
+
+/* Phones: Talk to us stacks neatly */
+@media (max-width: 760px) {
+  .vr-feature { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 24px; padding: 36px 22px 40px; border-radius: 22px; }
+  .vr-orb--md { width: 150px; }
+  .vr-feature-eyebrow { font-size: 10px; margin-bottom: 14px; }
+  .vr-feature-title { font-size: 32px; }
+  .vr-feature-sub { font-size: 14px; margin-top: 14px; }
+  .vr-feature-btn { margin-top: 24px; height: 54px; font-size: 16px; }
+  .vr-orb--lg { width: min(70vw, 300px); }
+}
+
+/* ══ Talk to us: squared, luxury (espresso panel, ivory type, gold hairline frame) ══ */
+.vr-feature {
+  border-radius: 0; border: 0;
+  background:
+    radial-gradient(60% 90% at 20% 50%, rgba(120, 90, 200, 0.22) 0%, transparent 60%),
+    linear-gradient(135deg, #1f1a16 0%, #171310 55%, #120f0c 100%);
+  color: #f3ece2;
+  box-shadow: 0 30px 60px -30px rgba(20, 14, 8, 0.5);
+}
+/* fine gold frame set just inside the edge */
+.vr-feature::before {
+  content: ''; position: absolute; inset: 14px; pointer-events: none;
+  border: 1px solid rgba(201, 169, 110, 0.38);
+}
+.vr-feature-eyebrow { color: #c9a96e; letter-spacing: 0.18em; }
+.vr-feature-title { color: #f6efe4; }
+.vr-feature-sub { color: rgba(243, 236, 226, 0.68); }
+.vr-orb--md { box-shadow: 0 0 90px -10px rgba(150, 120, 240, 0.55), 0 30px 60px -20px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.55), inset 0 -18px 40px rgba(60, 40, 120, 0.25); }
+.vr-feature-btn {
+  border-radius: 0; height: 58px; padding: 0 34px 0 28px; gap: 14px;
+  background: #f3ece2; color: #1c1916; box-shadow: none;
+  font-size: 13px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase;
+}
+.vr-feature-btn:hover { background: #c9a96e; color: #1c1916; transform: none; box-shadow: 0 0 0 1px rgba(201, 169, 110, 0.5), 0 14px 30px -10px rgba(201, 169, 110, 0.45); }
+.vr-live, .vr-live::after { background: #6fcf8a; }
+@media (max-width: 760px) {
+  .vr-feature { border-radius: 0; }
+  .vr-feature::before { inset: 10px; }
+  .vr-feature-btn { height: 54px; font-size: 12px; }
+}
+
+/* ══ Talk to us: clear, square, simple ══ */
+.vr-feature {
+  border-radius: 0; color: #1c1916;
+  background: #efeae2;
+  border: 1px solid rgba(28, 25, 22, 0.08);
+  box-shadow: none;
+}
+.vr-feature::before { content: none; }
+.vr-feature-eyebrow { color: #8a5a33; letter-spacing: 0.16em; }
+.vr-feature-title { color: #1c1916; font-family: 'General Sans', 'Poppins', sans-serif; font-weight: 400; letter-spacing: -0.035em; line-height: 1.04; }
+.vr-feature-sub { color: #5d564f; }
+.vr-orb--md { box-shadow: 0 30px 60px -24px rgba(120, 95, 210, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.7), inset 0 -18px 40px rgba(60, 40, 120, 0.22); }
+.vr-feature-btn { border-radius: 0; background: #1c1916; color: #f7f4ef; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; box-shadow: none; }
+.vr-feature-btn:hover { background: #3a332d; color: #f7f4ef; box-shadow: none; transform: none; }
+.vr-live, .vr-live::after { background: #30b257; }
+.vr-name { font-family: 'General Sans', 'Poppins', sans-serif; font-weight: 500; letter-spacing: -0.01em; }
+.vr-feature-sub { margin-top: 24px !important; }
+/* Talk to us button: rounded pill (the box stays square) */
+.vr-feature-btn { border-radius: 999px !important; padding: 0 32px 0 26px; }
+/* Safari/iPhone sometimes drops border-radius clipping on blurred, blended, transformed layers and shows a
+   square: clip the orb to a real circle and give it its own compositing layer */
+.vr-orb {
+  clip-path: circle(50% at 50% 50%);
+  -webkit-mask-image: -webkit-radial-gradient(white, black);
+  transform: translateZ(0) scale(calc(1 + var(--lvl) * 0.09));
+  will-change: transform;
+  backface-visibility: hidden;
+}
+/* the glow can't sit outside a clipped circle, so it moves to a soft halo behind the orb's button */
+.vr-feature-orb { border-radius: 50%; box-shadow: 0 30px 60px -24px rgba(120, 95, 210, 0.45); }
+/* glow lives on the wrapper; it inherits --lvl from the animation loop */
+.vr-orb-wrap { --a1: 0deg; --a2: 0deg; --lvl: 0; display: inline-block; border-radius: 50%; line-height: 0; flex: none; }
+.vr-orb-wrap--lg { box-shadow: 0 30px 80px calc(-10px + var(--lvl) * 20px) rgba(140, 110, 220, calc(0.35 + var(--lvl) * 0.3)), 0 10px 30px rgba(28, 25, 22, 0.12); transform: scale(calc(1 + var(--lvl) * 0.09)); }
+.vr-orb-wrap--md { box-shadow: 0 30px 60px -24px rgba(120, 95, 210, 0.45); }
+.vr-orb-wrap--sm { box-shadow: 0 0 14px rgba(170, 140, 255, 0.45); }
+.vr-orb { --a1: inherit; --a2: inherit; --lvl: inherit; transform: translateZ(0); }
+.vr-orb--md, .vr-orb--sm { animation: vr-spin 14s linear infinite; }
+.vr-feature-orb { box-shadow: none; }
+/* label: plain and quiet */
+.vr-feature-eyebrow {
+  display: block; margin: 0 0 14px; font: 400 14px/1.4 'Poppins', sans-serif;
+  letter-spacing: 0; text-transform: none; color: #7a7168;
 }
