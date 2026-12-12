@@ -12,6 +12,14 @@ function fmtTime(iso?: string | null) {
   return iso ? new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : ''
 }
 
+// '2026-12-14T17:00:00Z' → '2026-12-14T10:00' in the browser's time, for a datetime-local input
+function toLocalInput(iso: string) {
+  const d = new Date(iso)
+  if (isNaN(d.getTime())) return ''
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`
+}
+
 // Turns the spam signs into one plain sentence
 function spamSentence(reasons: string[], high: boolean) {
   const words = reasons.map((r) =>
@@ -65,6 +73,7 @@ export function AdminLeadsPage() {
       quote_accepted: selected.quote_accepted ?? undefined,
       follow_up_at: selected.follow_up_at ?? undefined,
       quote_items: selected.quote_items ?? undefined,
+      consult_at: selected.consult_at ?? undefined,
     })
     setSaveMsg(null)
     setConfirmDelete(false)
@@ -326,7 +335,12 @@ export function AdminLeadsPage() {
                 </section>
 
                 <section className="rq-card">
-                  <h3 className="rq-label">Follow up</h3>
+                  <h3 className="rq-label">Consultation</h3>
+                  <input className="dz-input" type="datetime-local" aria-label="Consultation date and time"
+                    value={draft.consult_at ? toLocalInput(draft.consult_at) : ''}
+                    onChange={(e) => pd({ consult_at: e.target.value ? new Date(e.target.value).toISOString() : null })} />
+                  <p className="rq-hint">{draft.consult_at ? 'Shows on your Calendar.' : 'Set when a call or video meeting is booked. The receptionist fills this in when it books.'}</p>
+                  <h3 className="rq-label" style={{ marginTop: 18 }}>Follow up</h3>
                   <input className="dz-input" type="date" aria-label="Follow-up date"
                     value={draft.follow_up_at ?? ''} onChange={(e) => pd({ follow_up_at: e.target.value || undefined })} />
                   <h3 className="rq-label" style={{ marginTop: 18 }}>Notes</h3>

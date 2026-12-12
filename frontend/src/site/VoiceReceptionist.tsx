@@ -113,6 +113,16 @@ export function VoiceReceptionist({ feature = false }: { feature?: boolean }) {
   }
 
   const live = phase === 'connecting' || phase === 'listening' || phase === 'speaking'
+  const talking_ = phase === 'listening' || phase === 'speaking'
+  // Call timer: starts when the receptionist picks up
+  const [secs, setSecs] = useState(0)
+  useEffect(() => {
+    if (!talking_) return
+    const t = setInterval(() => setSecs((s) => s + 1), 1000)
+    return () => clearInterval(t)
+  }, [talking_])
+  useEffect(() => { if (phase === 'connecting') setSecs(0) }, [phase])
+  const clock = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`
 
   return (
     <>
@@ -142,28 +152,55 @@ export function VoiceReceptionist({ feature = false }: { feature?: boolean }) {
 
       {open && (
         <div className="vr-stage" role="dialog" aria-modal="true" aria-label="Call with the virtual receptionist">
-          <button type="button" className="vr-close" onClick={close} aria-label="Close">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
-          </button>
+
+          <header className="vr-top">
+            <img src="/favicon-512.png" alt="" width={44} height={44} />
+            <div>
+              <p className="vr-top-name">Harder Custom Woodworks</p>
+              <p className="vr-top-sub">{talking_ ? <>Virtual receptionist · <span className="vr-clock">{clock}</span></> : 'Virtual receptionist'}</p>
+            </div>
+          </header>
 
           <div className={`vr-center vr-${phase}`}>
             <Orb size="lg" orbRef={orb} />
-            <p className="vr-name">Harder Custom Woodworks</p>
-            <p className="vr-status" role="status" aria-live="polite">{phase === 'error' ? error : WORDS[phase]}</p>
+            <p className={`vr-pill vr-pill--${phase}`} role="status" aria-live="polite">
+              {talking_ && <span className="vr-wave" aria-hidden="true"><i /><i /><i /><i /></span>}
+              {phase === 'error' ? error : WORDS[phase]}
+            </p>
           </div>
 
           <div className="vr-controls">
             {live ? (
               <>
-                <button type="button" className={`vr-btn${muted ? ' is-on' : ''}`} onClick={toggleMute} aria-pressed={muted}>
-                  {muted ? 'Unmute' : 'Mute'}
+                <button type="button" className={`vr-cbtn${muted ? ' is-on' : ''}`} onClick={toggleMute} aria-pressed={muted} aria-label={muted ? 'Unmute' : 'Mute'}>
+                  <span className="vr-cbtn-ic">
+                    {muted
+                      ? <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m3 3 18 18" /><path d="M9 9v2a3 3 0 0 0 5.1 2.1M15 9.3V6a3 3 0 0 0-5.7-1.3" /><path d="M5 11a7 7 0 0 0 11.4 5.4M19 11a7 7 0 0 1-.6 2.8M12 18v3" /></svg>
+                      : <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0" /><path d="M12 18v3" /></svg>}
+                  </span>
+                  <span className="vr-cbtn-t">{muted ? 'Unmute' : 'Mute'}</span>
                 </button>
-                <button type="button" className="vr-btn vr-btn--end" onClick={hangUp}>End call</button>
+                <button type="button" className="vr-cbtn vr-cbtn--end" onClick={hangUp} aria-label="End call">
+                  <span className="vr-cbtn-ic">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 9c-3.2 0-6.2.9-8.6 2.6a1.6 1.6 0 0 0-.6 1.9l.8 2a1.5 1.5 0 0 0 1.8.9l2.7-.8a1.5 1.5 0 0 0 1.1-1.4v-1.6c1.8-.5 3.8-.5 5.6 0v1.6a1.5 1.5 0 0 0 1.1 1.4l2.7.8a1.5 1.5 0 0 0 1.8-.9l.8-2a1.6 1.6 0 0 0-.6-1.9C18.2 9.9 15.2 9 12 9Z" /></svg>
+                  </span>
+                  <span className="vr-cbtn-t">End</span>
+                </button>
               </>
             ) : (
               <>
-                <button type="button" className="vr-btn vr-btn--go" onClick={() => void start()}>{phase === 'error' ? 'Try again' : 'Call again'}</button>
-                <button type="button" className="vr-btn" onClick={close}>Close</button>
+                <button type="button" className="vr-cbtn vr-cbtn--go" onClick={() => void start()} aria-label={phase === 'error' ? 'Try again' : 'Call again'}>
+                  <span className="vr-cbtn-ic">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z" /></svg>
+                  </span>
+                  <span className="vr-cbtn-t">{phase === 'error' ? 'Try again' : 'Call again'}</span>
+                </button>
+                <button type="button" className="vr-cbtn" onClick={close} aria-label="Close">
+                  <span className="vr-cbtn-ic">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+                  </span>
+                  <span className="vr-cbtn-t">Close</span>
+                </button>
               </>
             )}
           </div>

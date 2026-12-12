@@ -11,6 +11,7 @@ const groups = [
     items: [
       { to: '/admin', label: 'Dashboard', end: true, icon: I.grid },
       { to: '/admin/leads', label: 'Estimates', end: false, icon: I.people },
+      { to: '/admin/calendar', label: 'Calendar', end: false, icon: I.calendar },
     ],
   },
   {
@@ -29,7 +30,7 @@ const groups = [
 ] as const
 
 const TITLES: Record<string, string> = {
-  '/admin': 'Dashboard', '/admin/leads': 'Estimates', '/admin/site': 'Site & copy', '/admin/portfolio': 'Portfolio', '/admin/settings': 'Settings',
+  '/admin': 'Dashboard', '/admin/leads': 'Estimates', '/admin/calendar': 'Calendar', '/admin/site': 'Site & copy', '/admin/portfolio': 'Portfolio', '/admin/settings': 'Settings',
 }
 
 export function AdminLayout() {

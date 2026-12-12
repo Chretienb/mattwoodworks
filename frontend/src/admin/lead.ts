@@ -129,6 +129,17 @@ export function nextStep(row: EstimateRow, now = Date.now()): NextStep | null {
   if (status === 'quoted' && row.quote_accepted === true) return make('Mark as won', 'Client accepted the quote', 'Today', 'today')
   if (status === 'quoted' && row.quote_accepted === false) return make('Mark as lost', 'Client declined the quote', 'Today', 'today')
 
+  // A booked consultation coming up is the next thing
+  if (row.consult_at) {
+    const c = new Date(row.consult_at)
+    if (!isNaN(c.getTime()) && c.getTime() > now - 2 * 3_600_000) {
+      const cd = `${c.getFullYear()}-${String(c.getMonth() + 1).padStart(2, '0')}-${String(c.getDate()).padStart(2, '0')}`
+      const t = c.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+      const localToday = (() => { const d = new Date(now); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` })()
+      return make('Consultation with', cd === localToday ? `Today at ${t}` : `${shortDate(cd)} at ${t}`, cd === localToday ? `Today ${t}` : shortDate(cd), cd === localToday ? 'today' : 'soon')
+    }
+  }
+
   // A follow-up date Matt set wins over everything else
   const fu = row.follow_up_at?.slice(0, 10)
   if (fu) {

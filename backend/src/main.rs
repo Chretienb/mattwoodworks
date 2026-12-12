@@ -170,6 +170,9 @@ struct EstimateBody {
     /// How long the form was open before sending, in ms. People take seconds; bots take none.
     #[serde(default, skip_serializing)]
     form_ms: Option<u64>,
+    /// Booked consultation (ISO date-time), set by the receptionist after it books, or by Matt
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    consult_at: Option<String>,
 }
 
 fn default_source() -> String {
@@ -528,7 +531,7 @@ async fn patch_estimate(
 
     // Strip any fields that should not be user-controlled.
     let mut patch = serde_json::Map::new();
-    for key in ["status","notes","quote_amount","quote_sent_at","quote_accepted","follow_up_at","responded_at","quote_items"] {
+    for key in ["status","notes","quote_amount","quote_sent_at","quote_accepted","follow_up_at","responded_at","quote_items","consult_at"] {
         if let Some(v) = body.get(key) {
             patch.insert(key.to_string(), v.clone());
         }
@@ -539,10 +542,10 @@ async fn patch_estimate(
     // save everything else and say so, instead of failing the whole save.
     let without_items = || {
         let mut p = patch.clone();
-        if let Some(o) = p.as_object_mut() { o.remove("quote_items"); }
+        if let Some(o) = p.as_object_mut() { o.remove("quote_items"); o.remove("consult_at"); }
         p
     };
-    let missing_column = |e: &str| e.contains("quote_items");
+    let missing_column = |e: &str| e.contains("quote_items") || e.contains("consult_at");
 
     if let Some(ref db) = state.db {
         if let Err(e) = db.update_estimate(&id, &patch).await {
@@ -608,8 +611,13 @@ async fn delete_estimate(
 
 async fn post_estimate(
     State(state): State<AppState>,
-    Json(body): Json<EstimateBody>,
+    headers: HeaderMap,
+    Json(mut body): Json<EstimateBody>,
 ) -> Result<StatusCode, (StatusCode, String)> {
+    // Calls from the Retell receptionist carry Retell's signature header: mark them as voice leads
+    if headers.contains_key("x-retell-signature") {
+        body.source = "voice".into();
+    }
     let email = body.email.trim();
     let phone = body.phone.as_deref().map(str::trim).unwrap_or("");
     if email.len() < 3 && phone.len() < 7 {
@@ -633,15 +641,23 @@ async fn post_estimate(
     let row = serde_json::to_value(&body)
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
 
+    // If the database has no consult_at column yet, save the lead without it rather than lose it
+    let without_consult = || {
+        let mut r = row.clone();
+        if let Some(o) = r.as_object_mut() { o.remove("consult_at"); }
+        r
+    };
     let saved_to_supabase = if let Some(ref db) = state.db {
-        db.insert_estimate(&row)
-            .await
-            .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e))?;
+        if let Err(e) = db.insert_estimate(&row).await {
+            if !e.contains("consult_at") { return Err((StatusCode::INTERNAL_SERVER_ERROR, e)); }
+            db.insert_estimate(&without_consult()).await.map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e))?;
+        }
         true
     } else if let Some(ref sb) = state.sb {
-        sb.insert_estimate_row(row.clone())
-            .await
-            .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e))?;
+        if let Err(e) = sb.insert_estimate_row(row.clone()).await {
+            if !e.contains("consult_at") { return Err((StatusCode::INTERNAL_SERVER_ERROR, e)); }
+            sb.insert_estimate_row(without_consult()).await.map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e))?;
+        }
         true
     } else {
         false

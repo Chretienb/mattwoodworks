@@ -3,6 +3,7 @@ import { RequireAdmin } from './routes/RequireAdmin'
 import { AdminDashboard } from './pages/AdminDashboard'
 import { AdminLayout } from './pages/AdminLayout'
 import { AdminLeadsPage } from './pages/AdminLeadsPage'
+import { AdminCalendarPage } from './pages/AdminCalendarPage'
 import { AdminPortfolioPage } from './pages/AdminPortfolioPage'
 import { AdminSitePage } from './pages/AdminSitePage'
 import { AdminSettingsPage } from './pages/AdminSettingsPage'
@@ -28,6 +29,7 @@ export default function App() {
           <Route path="site" element={<AdminSitePage />} />
           <Route path="portfolio" element={<AdminPortfolioPage />} />
           <Route path="leads" element={<AdminLeadsPage />} />
+          <Route path="calendar" element={<AdminCalendarPage />} />
           <Route path="settings" element={<AdminSettingsPage />} />
         </Route>
       </Route>
